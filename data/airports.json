@@ -344,5 +344,32 @@
         "icao": "EDDN",
         "iata": "NUE",
         "country": "de"
+    },
+    {
+        "name": "Paris",
+        "airportName": "Le Bourget",
+        "lat": 48.963056,
+        "lon": 2.441389,
+        "icao": "LFPB",
+        "iata": "LBG",
+        "country": "fr"
+    },
+    {
+        "name": "Posen",
+        "airportName": "Lawica",
+        "lat": 52.421389,
+        "lon": 16.826389,
+        "icao": "EPPO",
+        "iata": "POZ",
+        "country": "pl"
+    },
+    {
+        "name": "Prag",
+        "airportName": "Kbely",
+        "lat": 50.121667,
+        "lon": 14.545278,
+        "icao": "LKKB",
+        "iata": "PRG",
+        "country": "cz"
     }
 ]
