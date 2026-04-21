@@ -268,5 +268,32 @@
         "icao": "EKCH",
         "iata": "CPH",
         "country": "dk"
+    },
+    {
+        "name": "London",
+        "airportName": "Croydon",
+        "lat": 51.373056,
+        "lon": -0.028056,
+        "icao": "EGCR",
+        "iata": "LGW",
+        "country": "gb"
+    },
+    {
+        "name": "Madrid",
+        "airportName": "Barajas",
+        "lat": 40.472222,
+        "lon": -3.560556,
+        "icao": "LEMD",
+        "iata": "MAD",
+        "country": "es"
+    },
+    {
+        "name": "Mailand",
+        "airportName": "Taliedo",
+        "lat": 45.452329,
+        "lon": 9.240177,
+        "icao": "LIML",
+        "iata": "LIN",
+        "country": "it"
     }
 ]
