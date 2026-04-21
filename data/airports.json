@@ -222,5 +222,13 @@
         "lon": 6.896881,
         "ICAO": "EDDK",
         "IATA": "CGN"
+    },
+    {
+        "name": "Königsberg",
+        "airportName": "Devau",
+        "lat": 54.725,
+        "lon": 20.573333,
+        "ICAO": "UMKK",
+        "IATA": "KGD"
     }
 ]
