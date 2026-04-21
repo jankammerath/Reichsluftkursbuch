@@ -158,5 +158,69 @@
         "lon": 9.516667,
         "ICAO": "EDNY",
         "IATA": "FDH"
+    },
+    {
+        "name": "Genf",
+        "airportName": "Cointrin",
+        "lat": 46.238056,
+        "lon": 6.108333,
+        "ICAO": "LSGG",
+        "IATA": "GVA"
+    },
+    {
+        "name": "Gleiwitz",
+        "airportName": "",
+        "lat": 50.305556,
+        "lon": 18.671111,
+        "ICAO": "EPGL",
+        "IATA": ""
+    },
+    {
+        "name": "Halle/Leipzig",
+        "airportName": "Schkeuditz",
+        "lat": 51.423611,
+        "lon": 12.236111,
+        "ICAO": "EDDP",
+        "IATA": "LEJ"
+    },
+    {
+        "name": "Hamburg",
+        "airportName": "Fuhlsbüttel",
+        "lat": 53.630278,
+        "lon": 10.000556,
+        "ICAO": "EDDH",
+        "IATA": "HAM"
+    },
+    {
+        "name": "Hannover",
+        "airportName": "Stader Chaussee",
+        "lat": 52.406703,
+        "lon": 9.733229,
+        "ICAO": "EDDV",
+        "IATA": "HAJ"
+    },
+    {
+        "name": "Karlsruhe/Baden-Baden",
+        "airportName": "",
+        "lat": 48.779167,
+        "lon": 8.080556,
+        "ICAO": "EDSB",
+        "IATA": "FKB"
+    },
+    {
+        "name": "Kiel",
+        "airportName": "Holtenau",
+        "lat": 54.321111,
+        "lon": 10.134167,
+        "ICAO": "EDHK",
+        "IATA": "KEL"
+    },
+    {
+        "name": "Köln",
+        "airportName": "Butzweiler Hof",
+        "lat": 50.980377,
+        "lon": 6.896881,
+        "ICAO": "EDDK",
+        "IATA": "CGN"
     }
 ]
