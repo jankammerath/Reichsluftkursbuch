@@ -371,5 +371,14 @@
         "icao": "LKKB",
         "iata": "PRG",
         "country": "cz"
+    },
+    {
+        "name": "Rom",
+        "airportName": "Littorio",
+        "lat": 41.951944,
+        "lon": 12.498889,
+        "icao": "LIRU",
+        "iata": "QLT",
+        "country": "it"
     }
 ]
