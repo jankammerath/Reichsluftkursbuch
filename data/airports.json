@@ -62,5 +62,21 @@
         "lon": 4.419167,
         "ICAO": "",
         "IATA": ""
+    },
+    {
+        "name": "Budapest",
+        "airportName": "Matyasföld",
+        "lat": 47.497778,
+        "lon": 19.203611,
+        "ICAO": "LHBP",
+        "IATA": "BUD"
+    },
+    {
+        "name": "Chemnitz",
+        "airportName": "Stollberger Chaussee",
+        "lat": 50.808766,
+        "lon": 12.892286,
+        "ICAO": "",
+        "IATA": ""
     }
 ]
