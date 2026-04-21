@@ -135,8 +135,9 @@
         "country": "de"
     },
     {
-        "name": "Essen/Mülheim",
-        "airportName": "Mülheim/Ruhr",
+        "name": "Essen",
+        "altNames": ["Mülheim"],
+        "airportName": "Ruhr",
         "lat": 51.366667,
         "lon": 6.933333,
         "icao": "EDLE",
@@ -198,7 +199,8 @@
         "country": "de"
     },
     {
-        "name": "Halle/Leipzig",
+        "name": "Leipzig",
+        "altNames": ["Halle"],
         "airportName": "Schkeuditz",
         "lat": 51.423611,
         "lon": 12.236111,
@@ -225,7 +227,8 @@
         "country": "de"
     },
     {
-        "name": "Karlsruhe/Baden-Baden",
+        "name": "Karlsruhe",
+        "altNames": ["Baden-Baden"],
         "airportName": "",
         "lat": 48.779167,
         "lon": 8.080556,
@@ -295,5 +298,42 @@
         "icao": "LIML",
         "iata": "LIN",
         "country": "it"
+    },
+    {
+        "name": "Malmö",
+        "airportName": "Bulltofta",
+        "lat": 55.535556,
+        "lon": 13.376111,
+        "icao": "ESMS",
+        "iata": "MMX",
+        "country": "se"
+    },
+    {
+        "name": "Mannheim",
+        "altNames": ["Ludwigshafen", "Heidelberg"],
+        "airportName": "Neuostheim",
+        "lat": 49.4875,
+        "lon": 8.466667,
+        "icao": "EDFM",
+        "iata": "MHG",
+        "country": "de"
+    },
+    {
+        "name": "Marseille",
+        "airportName": "Marignane",
+        "lat": 43.439444,
+        "lon": 5.221111,
+        "icao": "LFML",
+        "iata": "MRS",
+        "country": "fr"
+    },
+    {
+        "name": "München",
+        "airportName": "Oberwiesenfeld",
+        "lat": 48.186858,
+        "lon": 11.547927,
+        "icao": "EDDM",
+        "iata": "MUC",
+        "country": "de"
     }
 ]
