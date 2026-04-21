@@ -11,3 +11,5 @@ number  origin	destination	departs	arrives	validFrom	validTo	monday	tuesday	wedn
 87  EDDK    EDDL    1315    1330    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 6   EDDK    LFPB    1420    1525    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 6   LFPB    EDDK    0830    1125    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+88  EDDK    EDDR    1430    1515    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+88  EDDR    EDDK    0830    0915    1936-10-04	1937-04-03	1	1	1	1	1	1	0
