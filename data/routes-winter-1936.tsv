@@ -55,3 +55,5 @@ number  origin	destination	departs	arrives	validFrom	validTo	monday	tuesday	wedn
 22  LEBL    LFML    0905    1105    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 22  LEBL    LEMD    1445    1710    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 22  LEMD    LEBL    0620    0845    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+34  EDDS    EDNY    1445    1515    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+34  EDNY    EDDS    0950    1020    1936-10-04	1937-04-03	1	1	1	1	1	1	0
