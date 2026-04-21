@@ -63,3 +63,5 @@ number  origin	destination	departs	arrives	validFrom	validTo	monday	tuesday	wedn
 52  EDDM    EDDS    1330    1420    1936-10-04	1936-10-31	1	1	1	1	1	1	0
 52  EDDS    EDDM    1035    1125    1937-02-01	1937-04-03	1	1	1	1	1	1	0
 52  EDDM    EDDS    1330    1420    1937-02-01	1937-04-03	1	1	1	1	1	1	0
+30  LIML    EDDF    0920    1150    1937-03-01	1937-04-03	1	1	1	1	1	1	0
+30  EDDF    LIML    1330    1600    1937-03-01	1937-04-03	1	1	1	1	1	1	0
