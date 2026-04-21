@@ -43,3 +43,5 @@ number  origin	destination	departs	arrives	validFrom	validTo	monday	tuesday	wedn
 52  EDDS    EDFM    1430    1455    1937-02-01	1937-04-03	1	1	1	1	1	1	0
 46  EDTF    EDDS    0935    1025    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 46  EDDS    EDTF    1435    1525    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+121 EDDF    EDDS    1355    1425    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+121 EDDS    EDDF    1110    1200    1936-10-04	1937-04-03	1	1	1	1	1	1	0
