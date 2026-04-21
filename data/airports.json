@@ -78,5 +78,13 @@
         "lon": 12.892286,
         "ICAO": "",
         "IATA": ""
+    },
+    {
+        "name": "Danzig",
+        "airportName": "Langfuhr",
+        "lat": 54.393611,
+        "lon": 18.600556,
+        "ICAO": "EPGD",
+        "IATA": "GDN"
     }
 ]
