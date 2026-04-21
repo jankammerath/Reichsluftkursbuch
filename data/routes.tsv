@@ -1,4 +1,4 @@
-origin	destination	departs	arrives	validFrom	validTo	is_monday	is_tuesday	is_wednesday	is_thursday	is_friday	is_saturday	is_sunday
+origin	destination	departs	arrives	validFrom	validTo	monday	tuesday	wednesday	thursday	friday	saturday	sunday
 EHAM	EDDK	1020	1200	1936-10-04	1937-04-03	1	1	1	1	1	1	0
 EDDK	EHAM	1325	1345	1936-10-04	1937-04-03	1	1	1	1	1	1	0
 EHAM	EGCR	1045	1215	1936-10-04	1937-04-03	1	1	1	1	1	1	0
