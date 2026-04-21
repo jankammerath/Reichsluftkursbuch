@@ -282,6 +282,15 @@
         "country": "lt"
     },
     {
+        "name": "Leningrad",
+        "airportName": "Schossejnaja",
+        "lat": 59.939833,
+        "lon": 30.314556,
+        "icao": "ULSS",
+        "iata": "LED",
+        "country": "ru"
+    },
+    {
         "name": "London",
         "airportName": "Croydon",
         "lat": 51.373056,
