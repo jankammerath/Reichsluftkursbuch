@@ -13,7 +13,7 @@
         "lat": 38.109444,
         "lon": 23.784167,
         "ICAO": "LGTT",
-        "IATA": ""
+        "IATA": "ATH"
     },
     {
         "name": "Barcelona",
@@ -28,8 +28,8 @@
         "airportName": "Zenum",
         "lat": 44.876403,
         "lon": 20.304944,
-        "ICAO": "",
-        "IATA": ""
+        "ICAO": "LYBE",
+        "IATA": "BEG"
     },
     {
         "name": "Berlin",
@@ -52,16 +52,16 @@
         "airportName": "Gandau",
         "lat": 51.127222,
         "lon": 16.977778,
-        "ICAO": "",
-        "IATA": ""
+        "ICAO": "EPWR",
+        "IATA": "WRO"
     },
     {
         "name": "Brüssel",
         "airportName": "Haren",
         "lat": 50.880278,
         "lon": 4.419167,
-        "ICAO": "",
-        "IATA": ""
+        "ICAO": "EBBR",
+        "IATA": "BRU"
     },
     {
         "name": "Budapest",
@@ -76,7 +76,7 @@
         "airportName": "Stollberger Chaussee",
         "lat": 50.808766,
         "lon": 12.892286,
-        "ICAO": "",
+        "ICAO": "EDAC",
         "IATA": ""
     },
     {
@@ -86,5 +86,29 @@
         "lon": 18.600556,
         "ICAO": "EPGD",
         "IATA": "GDN"
+    },
+    {
+        "name": "Dortmund",
+        "airportName": "Brakel",
+        "lat": 51.5175,
+        "lon": 7.6125,
+        "ICAO": "EDLW",
+        "IATA": "DTM"
+    },
+    {
+        "name": "Dresden",
+        "airportName": "Klotzsche",
+        "lat": 51.124167,
+        "lon": 13.7675,
+        "ICAO": "EDDC",
+        "IATA": "DRS"
+    },
+    {
+        "name": "Düsseldorf",
+        "airportName": "Lohausen",
+        "lat": 51.289444,
+        "lon": 6.766667,
+        "ICAO": "EDDL",
+        "IATA": "DUS"
     }
 ]
