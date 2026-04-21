@@ -380,5 +380,59 @@
         "icao": "LIRU",
         "iata": "QLT",
         "country": "it"
+    },
+    {
+        "name": "Saarbrücken",
+        "airportName": "St. Arnual",
+        "lat": 49.233333,
+        "lon": 6.983333,
+        "icao": "EDDR",
+        "iata": "SCN",
+        "country": "de"        
+    },
+    {
+        "name": "Saloniki",
+        "airportName": "Sedes",
+        "lat": 40.519444,
+        "lon": 22.970556,
+        "icao": "LGTS",
+        "iata": "SKG",
+        "country": "gr"
+    },
+    {
+        "name": "Salzburg",
+        "airportName": "Maxglan",
+        "lat": 47.793611,
+        "lon": 13.004167,
+        "icao": "LOWS",
+        "iata": "SZG",
+        "country": "at"
+    },
+    {
+        "name": "Sofia",
+        "airportName": "Bojurischte",
+        "lat": 42.695556,
+        "lon": 23.406111,
+        "icao": "LBSF",
+        "iata": "SOF",
+        "country": "bg"
+    },
+    {
+        "name": "Stettin",
+        "airportName": "Am Dammschen See",
+        "lat": 53.428611,
+        "lon": 14.552222,
+        "icao": "EPSC",
+        "iata": "SZZ",
+        "country": "de"
+    },
+    {
+        "name": "Stuttgart",
+        "airportName": "Böblingen",
+        "lat": 48.689167,
+        "lon": 8.994167,
+        "icao": "EDDS",
+        "iata": "STR",
+        "country": "de"
     }
 ]
