@@ -19,3 +19,5 @@ number  origin	destination	departs	arrives	validFrom	validTo	monday	tuesday	wedn
 28  EDDK    EDLE    0930    0945    1936-10-04	1936-10-31	1	1	1	1	1	1	0
 28  EDLE    EDDK    1350    1405    1937-02-01	1937-04-03	1	1	1	1	1	1	0
 28  EDDK    EDLE    0930    0945    1937-02-01	1937-04-03	1	1	1	1	1	1	0
+99  EDLE    EDLW    1210    1225    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+99  EDLW    EDLE    1325    1340    1936-10-04	1937-04-03	1	1	1	1	1	1	0
