@@ -1,0 +1,42 @@
+[
+    {
+        "name": "Amsterdam",
+        "airportName": "Schiphol",
+        "lat": 52.308611,
+        "lon": 4.763889,
+        "ICAO": "EHAM",
+        "IATA": "AMS"
+    },
+    {
+        "name": "Athen",
+        "airportName": "Dekelia",
+        "lat": 38.109444,
+        "lon": 23.784167,
+        "ICAO": "LGTT",
+        "IATA": ""
+    },
+    {
+        "name": "Barcelona",
+        "airportName": "Prat de Llobregat",
+        "lat": 41.297444,
+        "lon": 2.083333,
+        "ICAO": "LEBL",
+        "IATA": "BCN"
+    },
+    {
+        "name": "Belgrad",
+        "airportName": "Zenum",
+        "lat": 44.876403,
+        "lon": 20.304944,
+        "ICAO": "",
+        "IATA": ""
+    },
+    {
+        "name": "Berlin",
+        "airportName": "Tempelhof",
+        "lat": 52.473056,
+        "lon": 13.403333,
+        "ICAO": "EDDI",
+        "IATA": "THF"
+    }
+]
