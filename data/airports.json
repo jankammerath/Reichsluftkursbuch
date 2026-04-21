@@ -110,5 +110,53 @@
         "lon": 6.766667,
         "ICAO": "EDDL",
         "IATA": "DUS"
+    },
+    {
+        "name": "Erfurt",
+        "airportName": "Nord",
+        "lat": 50.978611,
+        "lon": 11.0325,
+        "ICAO": "EDDE",
+        "IATA": "ERF"
+    },
+    {
+        "name": "Essen/Mülheim",
+        "airportName": "Mülheim/Ruhr",
+        "lat": 51.366667,
+        "lon": 6.933333,
+        "ICAO": "EDLE",
+        "IATA": "ESS"
+    },
+    {
+        "name": "Flensburg",
+        "airportName": "Schäferhaus",
+        "lat": 54.783333,
+        "lon": 9.433333,
+        "ICAO": "EDXF",
+        "IATA": "FLF"
+    },
+    {
+        "name": "Frankfurt",
+        "airportName": "Rhein-Main",
+        "lat": 50.033333,
+        "lon": 8.570556,
+        "ICAO": "EDDF",
+        "IATA": "FRA"
+    },
+    {
+        "name": "Freiburg",
+        "airportName": "",
+        "lat": 47.933333,
+        "lon": 7.983333,
+        "ICAO": "EDTF",
+        "IATA": ""
+    },
+    {
+        "name": "Friedrichshafen",
+        "airportName": "Löwental",
+        "lat": 47.666667,
+        "lon": 9.516667,
+        "ICAO": "EDNY",
+        "IATA": "FDH"
     }
 ]
