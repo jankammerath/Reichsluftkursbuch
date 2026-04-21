@@ -38,5 +38,29 @@
         "lon": 13.403333,
         "ICAO": "EDDI",
         "IATA": "THF"
+    },
+    {
+        "name": "Bremen",
+        "airportName": "Neuenland",
+        "lat": 53.0475,
+        "lon": 8.786111,
+        "ICAO": "EDDW",
+        "IATA": "BRE"
+    },
+    {
+        "name": "Breslau",
+        "airportName": "Gandau",
+        "lat": 51.127222,
+        "lon": 16.977778,
+        "ICAO": "",
+        "IATA": ""
+    },
+    {
+        "name": "Brüssel",
+        "airportName": "Haren",
+        "lat": 50.880278,
+        "lon": 4.419167,
+        "ICAO": "",
+        "IATA": ""
     }
 ]
