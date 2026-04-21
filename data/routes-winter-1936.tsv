@@ -26,6 +26,8 @@ number  origin	destination	departs	arrives	validFrom	validTo	monday	tuesday	wedn
 3b  EYKS    UMKK    1215    1335    1936-10-04	1936-10-31	1   1   1   1   1   1   1
 3b  EYKS    EVRS    1210    1430    1936-10-04	1936-10-31	1   1   1   1   1   1   1
 3b  EVRS    EYKS    1130    1155    1936-10-04	1936-10-31	1   1   1   1   1   1   1
+3b  EVRS    EETU    1445    1635    1936-10-04	1936-10-31	1   1   1   1   1   1   1
+3b  EETU    EVRS    0915    1110    1936-10-04	1936-10-31	1   1   1   1   1   1   1
 
 6   EDDK    LFPB    1420    1525    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 6   LFPB    EDDK    0830    1125    1936-10-04	1937-04-03	1	1	1	1	1	1	0

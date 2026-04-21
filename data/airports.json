@@ -391,6 +391,15 @@
         "country": "cz"
     },
     {
+        "name": "Reval",
+        "airportName": "Ülemiste",
+        "lat": 59.413611,
+        "lon": 24.8325,
+        "icao": "EETU",
+        "iata": "TLL",
+        "country": "ee"
+    },
+    {
         "name": "Rom",
         "airportName": "Littorio",
         "lat": 41.951944,
