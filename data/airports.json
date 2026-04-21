@@ -346,6 +346,15 @@
         "country": "de"
     },
     {
+        "name": "Moskau",
+        "airportName": "Frunse",
+        "lat": 55.591667,
+        "lon": 37.261111,
+        "icao": "UUMU",
+        "iata": "SVO",
+        "country": "ru"
+    },
+    {
         "name": "Nürnberg",
         "airportName": "",
         "lat": 49.475833,
@@ -461,6 +470,15 @@
         "icao": "EPWA",
         "iata": "WAW",
         "country": "pl"
+    },
+    {
+        "name": "Welikije Luki",
+        "airportName": "",
+        "lat": 56.333333,
+        "lon": 30.566667,
+        "icao": "ULLI",
+        "iata": "VLU",
+        "country": "ru"
     },
     {
         "name": "Wien",
