@@ -273,6 +273,15 @@
         "country": "dk"
     },
     {
+        "name": "Kowno",
+        "airportName": "Aleksotas",
+        "lat": 54.879749,
+        "lon": 23.881592,
+        "icao": "EYKS",
+        "iata": "KUN",
+        "country": "lt"
+    },
+    {
         "name": "London",
         "airportName": "Croydon",
         "lat": 51.373056,
