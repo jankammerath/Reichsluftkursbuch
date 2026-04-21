@@ -335,5 +335,14 @@
         "icao": "EDDM",
         "iata": "MUC",
         "country": "de"
+    },
+    {
+        "name": "Nürnberg",
+        "airportName": "",
+        "lat": 49.475833,
+        "lon": 11.094167,
+        "icao": "EDDN",
+        "iata": "NUE",
+        "country": "de"
     }
 ]
