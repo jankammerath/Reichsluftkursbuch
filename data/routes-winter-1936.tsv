@@ -158,6 +158,8 @@ number  origin	destination	departs	arrives	validFrom	validTo	monday	tuesday	wedn
 23  EDDF    EDFM    1550    1615    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 23  EDFM    EDDF    0730    0755    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 
+24  EDDI    EDLW    0815    0950    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+24  EDLW    EDDI    1000    1135    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 24  EDLW    EDDK    1000    1020    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 24  EDDK    EDLW    0930    0950    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 
