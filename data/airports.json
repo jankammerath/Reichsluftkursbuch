@@ -400,6 +400,15 @@
         "country": "it"
     },
     {
+        "name": "Riga",
+        "airportName": "Spilve",
+        "lat": 56.946111,
+        "lon": 24.104167,
+        "icao": "EVRS",
+        "iata": "RIX",
+        "country": "lv"
+    },
+    {
         "name": "Saarbrücken",
         "airportName": "St. Arnual",
         "lat": 49.233333,
