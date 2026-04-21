@@ -1,6 +1,11 @@
 number  origin	destination	departs	arrives	validFrom	validTo	monday	tuesday	wednesday	thursday	friday	saturday	sunday
 1   EHAM	EGCR	1045	1215	1936-10-04	1937-04-03	1	1	1	1	1	1	0
 1   EGCR	EHAM	1300	1505	1936-10-04	1937-04-03	1	1	1	1	1	1	0
+1   EHAM    EDDV    1520    1735    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+1   EHAM    EDDV    1230    1445    1936-10-04	1937-04-03	0   0   0   0   0   0   1 
+1   EDDV    EHAM    0930    1030    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+1   EDDV    EHAM    1045    1145    1936-10-04	1937-04-03	0   0   0   0   0   0   1
+
 6   EDDK    LFPB    1420    1525    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 6   LFPB    EDDK    0830    1125    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 6   EDDK    EDDI    1145    1415    1936-10-04	1937-04-03	1	1	1	1	1	1	0
