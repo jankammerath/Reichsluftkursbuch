@@ -4,231 +4,269 @@
         "airportName": "Schiphol",
         "lat": 52.308611,
         "lon": 4.763889,
-        "ICAO": "EHAM",
-        "IATA": "AMS"
+        "icao": "EHAM",
+        "iata": "AMS",
+        "country": "nl"
     },
     {
         "name": "Athen",
         "airportName": "Dekelia",
         "lat": 38.109444,
         "lon": 23.784167,
-        "ICAO": "LGTT",
-        "IATA": "ATH"
+        "icao": "LGTT",
+        "iata": "ATH",
+        "country": "gr"
     },
     {
         "name": "Barcelona",
         "airportName": "Prat de Llobregat",
         "lat": 41.297444,
         "lon": 2.083333,
-        "ICAO": "LEBL",
-        "IATA": "BCN"
+        "icao": "LEBL",
+        "iata": "BCN",
+        "country": "es"
     },
     {
         "name": "Belgrad",
         "airportName": "Zenum",
         "lat": 44.876403,
         "lon": 20.304944,
-        "ICAO": "LYBE",
-        "IATA": "BEG"
+        "icao": "LYBE",
+        "iata": "BEG",
+        "country": "yu"
     },
     {
         "name": "Berlin",
         "airportName": "Tempelhof",
         "lat": 52.473056,
         "lon": 13.403333,
-        "ICAO": "EDDI",
-        "IATA": "THF"
+        "icao": "EDDI",
+        "iata": "THF",
+        "country": "de"
     },
     {
         "name": "Bremen",
         "airportName": "Neuenland",
         "lat": 53.0475,
         "lon": 8.786111,
-        "ICAO": "EDDW",
-        "IATA": "BRE"
+        "icao": "EDDW",
+        "iata": "BRE",
+        "country": "de"
     },
     {
         "name": "Breslau",
         "airportName": "Gandau",
         "lat": 51.127222,
         "lon": 16.977778,
-        "ICAO": "EPWR",
-        "IATA": "WRO"
+        "icao": "EPWR",
+        "iata": "WRO",
+        "country": "de"
     },
     {
         "name": "Brüssel",
         "airportName": "Haren",
         "lat": 50.880278,
         "lon": 4.419167,
-        "ICAO": "EBBR",
-        "IATA": "BRU"
+        "icao": "EBBR",
+        "iata": "BRU",
+        "country": "be"
     },
     {
         "name": "Budapest",
         "airportName": "Matyasföld",
         "lat": 47.497778,
         "lon": 19.203611,
-        "ICAO": "LHBP",
-        "IATA": "BUD"
+        "icao": "LHBP",
+        "iata": "BUD",
+        "country": "hu"
     },
     {
         "name": "Chemnitz",
         "airportName": "Stollberger Chaussee",
         "lat": 50.808766,
         "lon": 12.892286,
-        "ICAO": "EDAC",
-        "IATA": ""
+        "icao": "EDAC",
+        "iata": "",
+        "country": "de"
     },
     {
         "name": "Danzig",
         "airportName": "Langfuhr",
         "lat": 54.393611,
         "lon": 18.600556,
-        "ICAO": "EPGD",
-        "IATA": "GDN"
+        "icao": "EPGD",
+        "iata": "GDN",
+        "country": "de"
     },
     {
         "name": "Dortmund",
         "airportName": "Brakel",
         "lat": 51.5175,
         "lon": 7.6125,
-        "ICAO": "EDLW",
-        "IATA": "DTM"
+        "icao": "EDLW",
+        "iata": "DTM",
+        "country": "de"
     },
     {
         "name": "Dresden",
         "airportName": "Klotzsche",
         "lat": 51.124167,
         "lon": 13.7675,
-        "ICAO": "EDDC",
-        "IATA": "DRS"
+        "icao": "EDDC",
+        "iata": "DRS",
+        "country": "de"
     },
     {
         "name": "Düsseldorf",
         "airportName": "Lohausen",
         "lat": 51.289444,
         "lon": 6.766667,
-        "ICAO": "EDDL",
-        "IATA": "DUS"
+        "icao": "EDDL",
+        "iata": "DUS",
+        "country": "de"
     },
     {
         "name": "Erfurt",
         "airportName": "Nord",
         "lat": 50.978611,
         "lon": 11.0325,
-        "ICAO": "EDDE",
-        "IATA": "ERF"
+        "icao": "EDDE",
+        "iata": "ERF",
+        "country": "de"
     },
     {
         "name": "Essen/Mülheim",
         "airportName": "Mülheim/Ruhr",
         "lat": 51.366667,
         "lon": 6.933333,
-        "ICAO": "EDLE",
-        "IATA": "ESS"
+        "icao": "EDLE",
+        "iata": "ESS",
+        "country": "de"
     },
     {
         "name": "Flensburg",
         "airportName": "Schäferhaus",
         "lat": 54.783333,
         "lon": 9.433333,
-        "ICAO": "EDXF",
-        "IATA": "FLF"
+        "icao": "EDXF",
+        "iata": "FLF",
+        "country": "de"
     },
     {
         "name": "Frankfurt",
         "airportName": "Rhein-Main",
         "lat": 50.033333,
         "lon": 8.570556,
-        "ICAO": "EDDF",
-        "IATA": "FRA"
+        "icao": "EDDF",
+        "iata": "FRA",
+        "country": "de"
     },
     {
         "name": "Freiburg",
         "airportName": "",
         "lat": 47.933333,
         "lon": 7.983333,
-        "ICAO": "EDTF",
-        "IATA": ""
+        "icao": "EDTF",
+        "iata": "",
+        "country": "de"
     },
     {
         "name": "Friedrichshafen",
         "airportName": "Löwental",
         "lat": 47.666667,
         "lon": 9.516667,
-        "ICAO": "EDNY",
-        "IATA": "FDH"
+        "icao": "EDNY",
+        "iata": "FDH",
+        "country": "de"
     },
     {
         "name": "Genf",
         "airportName": "Cointrin",
         "lat": 46.238056,
         "lon": 6.108333,
-        "ICAO": "LSGG",
-        "IATA": "GVA"
+        "icao": "LSGG",
+        "iata": "GVA",
+        "country": "ch"
     },
     {
         "name": "Gleiwitz",
         "airportName": "",
         "lat": 50.305556,
         "lon": 18.671111,
-        "ICAO": "EPGL",
-        "IATA": ""
+        "icao": "EPGL",
+        "iata": "",
+        "country": "de"
     },
     {
         "name": "Halle/Leipzig",
         "airportName": "Schkeuditz",
         "lat": 51.423611,
         "lon": 12.236111,
-        "ICAO": "EDDP",
-        "IATA": "LEJ"
+        "icao": "EDDP",
+        "iata": "LEJ",
+        "country": "de"
     },
     {
         "name": "Hamburg",
         "airportName": "Fuhlsbüttel",
         "lat": 53.630278,
         "lon": 10.000556,
-        "ICAO": "EDDH",
-        "IATA": "HAM"
+        "icao": "EDDH",
+        "iata": "HAM",
+        "country": "de"
     },
     {
         "name": "Hannover",
         "airportName": "Stader Chaussee",
         "lat": 52.406703,
         "lon": 9.733229,
-        "ICAO": "EDDV",
-        "IATA": "HAJ"
+        "icao": "EDDV",
+        "iata": "HAJ",
+        "country": "de"
     },
     {
         "name": "Karlsruhe/Baden-Baden",
         "airportName": "",
         "lat": 48.779167,
         "lon": 8.080556,
-        "ICAO": "EDSB",
-        "IATA": "FKB"
+        "icao": "EDSB",
+        "iata": "FKB",
+        "country": "de"
     },
     {
         "name": "Kiel",
         "airportName": "Holtenau",
         "lat": 54.321111,
         "lon": 10.134167,
-        "ICAO": "EDHK",
-        "IATA": "KEL"
+        "icao": "EDHK",
+        "iata": "KEL",
+        "country": "de"
     },
     {
         "name": "Köln",
         "airportName": "Butzweiler Hof",
         "lat": 50.980377,
         "lon": 6.896881,
-        "ICAO": "EDDK",
-        "IATA": "CGN"
+        "icao": "EDDK",
+        "iata": "CGN",
+        "country": "de"
     },
     {
         "name": "Königsberg",
         "airportName": "Devau",
         "lat": 54.725,
         "lon": 20.573333,
-        "ICAO": "UMKK",
-        "IATA": "KGD"
+        "icao": "UMKK",
+        "iata": "KGD",
+        "country": "de"
+    },
+    {
+        "name": "Kopenhagen",
+        "airportName": "Kastrup",
+        "lat": 55.618056,
+        "lon": 12.655556,
+        "icao": "EKCH",
+        "iata": "CPH",
+        "country": "dk"
     }
 ]
