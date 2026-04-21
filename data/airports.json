@@ -434,5 +434,41 @@
         "icao": "EDDS",
         "iata": "STR",
         "country": "de"
+    },
+    {
+        "name": "Venedig",
+        "airportName": "San Nicolo di Lido",
+        "lat": 45.433333,
+        "lon": 12.333333,
+        "icao": "LIPV",
+        "iata": "VCE",
+        "country": "it"
+    },
+    {
+        "name": "Warschau",
+        "airportName": "Okecie",
+        "lat": 52.165556,
+        "lon": 20.967222,
+        "icao": "EPWA",
+        "iata": "WAW",
+        "country": "pl"
+    },
+    {
+        "name": "Wien",
+        "airportName": "Aspern",
+        "lat": 48.233333,
+        "lon": 16.416667,
+        "icao": "LOXA",
+        "iata": "VIE",
+        "country": "at"
+    },
+    {
+        "name": "Zürich",
+        "airportName": "Dübendorf",
+        "lat": 47.4175,
+        "lon": 8.583333,
+        "icao": "LSMD",
+        "iata": "ZRH",
+        "country": "ch"
     }
 ]
