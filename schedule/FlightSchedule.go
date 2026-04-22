@@ -1,7 +1,8 @@
 package schedule
 
 import (
-	"strings"
+	"fmt"
+	"math"
 )
 
 const MAX_CONNECTING_MINUTES = 1440
@@ -10,7 +11,6 @@ const MIN_CONNECTING_MINUTES = 10
 type FlightSchedule struct {
 	airports []Airport
 	flights  []Flight
-	routes   map[string]string
 }
 
 func NewFlightSchedule() (*FlightSchedule, error) {
@@ -25,75 +25,108 @@ func NewFlightSchedule() (*FlightSchedule, error) {
 	result := &FlightSchedule{
 		airports: airports,
 		flights:  flights,
-		routes:   make(map[string]string),
 	}
-
-	// calculate all possible routes and store them in the routes map
-	result.CalculateRoutes()
 
 	return result, nil
 }
 
-func (fs *FlightSchedule) GetRouteCount() int {
-	return len(fs.routes)
-}
+// getConnection finds the fastest flight path from originIcao to destinationIcao
+// departing at or after the given departureTime.
+func (fs *FlightSchedule) getConnection(originIcao string, destinationIcao string, departureTime int64) ([]Flight, error) {
+	if originIcao == destinationIcao {
+		return nil, fmt.Errorf("origin and destination cannot be the same")
+	}
 
-func (fs *FlightSchedule) CalculateRoutes() {
+	// Build an adjacency list to quickly look up departing flights by origin ICAO.
+	// (In a production system, this index should be built once in NewFlightSchedule).
 	flightsFrom := make(map[string][]Flight)
 	for _, f := range fs.flights {
-		flightsFrom[f.origin.Icao] = append(flightsFrom[f.origin.Icao], f)
+		if f.origin != nil && f.destination != nil {
+			flightsFrom[f.origin.Icao] = append(flightsFrom[f.origin.Icao], f)
+		}
 	}
 
-	type RouteState struct {
-		currentFlight Flight
-		path          string
-		originIcao    string
+	// State represents a node in our BFS queue
+	type State struct {
+		airport string
+		time    int64
+		path    []Flight
 	}
 
-	for _, startFlight := range fs.flights {
-		routeKey := startFlight.origin.Icao + "-" + startFlight.destination.Icao
-		// Store direct flights
-		if _, exists := fs.routes[routeKey]; !exists {
-			fs.routes[routeKey] = startFlight.carrierCode + startFlight.flightNumber
+	queue := []State{
+		{airport: originIcao, time: departureTime, path: make([]Flight, 0)},
+	}
+
+	var bestPath []Flight
+	bestFinalArrival := int64(math.MaxInt64)
+
+	// Limit connections to avoid combinatorial explosion (4 legs = up to 3 layovers)
+	maxLegs := 4
+
+	for len(queue) > 0 {
+		curr := queue[0]
+		queue = queue[1:]
+
+		// If we've reached the destination, check if this path arrives earlier than our best known path
+		if curr.airport == destinationIcao {
+			if curr.time < bestFinalArrival {
+				bestFinalArrival = curr.time
+				bestPath = curr.path
+			}
+			continue
 		}
 
-		q := []RouteState{{
-			currentFlight: startFlight,
-			path:          startFlight.carrierCode + startFlight.flightNumber,
-			originIcao:    startFlight.origin.Icao,
-		}}
+		// Stop expanding this path if it exceeds our leg limit
+		if len(curr.path) >= maxLegs {
+			continue
+		}
 
-		for len(q) > 0 {
-			state := q[0]
-			q = q[1:]
-
-			// Cap search depth to a reasonable limit, e.g., 8 legs, to prevent state explosion
-			if strings.Count(state.path, "->") >= 8 {
+		// Evaluate all outgoing flights from the current airport
+		for _, f := range flightsFrom[curr.airport] {
+			// Optimization: Skip paths that already arrive later than our successful best path
+			if f.arrivalTime >= bestFinalArrival {
 				continue
 			}
 
-			nextFlights := flightsFrom[state.currentFlight.destination.Icao]
-			for _, nextFlight := range nextFlights {
-				connTime := (nextFlight.departureTime - state.currentFlight.arrivalTime) / 60
-
-				if connTime >= MIN_CONNECTING_MINUTES && connTime <= MAX_CONNECTING_MINUTES {
-					newPath := state.path + " -> " + nextFlight.carrierCode + nextFlight.flightNumber
-					newKey := state.originIcao + "-" + nextFlight.destination.Icao
-
-					// Store first valid route found for a destination
-					if _, exists := fs.routes[newKey]; !exists {
-						fs.routes[newKey] = newPath
-					}
-
-					q = append(q, RouteState{
-						currentFlight: nextFlight,
-						path:          newPath,
-						originIcao:    state.originIcao,
-					})
+			isValid := false
+			if len(curr.path) == 0 {
+				// First flight: just needs to depart at or after our initial requested departure time
+				if f.departureTime >= curr.time {
+					isValid = true
 				}
+			} else {
+				// Connecting flight: must fall within our MIN and MAX layover constraints.
+				// Assuming standard Unix timestamps (seconds), so we multiply minutes by 60.
+				minWaitSecs := int64(MIN_CONNECTING_MINUTES * 60)
+				maxWaitSecs := int64(MAX_CONNECTING_MINUTES * 60)
+
+				waitTime := f.departureTime - curr.time
+
+				if waitTime >= minWaitSecs && waitTime <= maxWaitSecs {
+					isValid = true
+				}
+			}
+
+			if isValid {
+				// Create a new path slice to prevent mutating the shared underlying array
+				newPath := make([]Flight, len(curr.path), len(curr.path)+1)
+				copy(newPath, curr.path)
+				newPath = append(newPath, f)
+
+				queue = append(queue, State{
+					airport: f.destination.Icao,
+					time:    f.arrivalTime,
+					path:    newPath,
+				})
 			}
 		}
 	}
+
+	if bestPath != nil {
+		return bestPath, nil
+	}
+
+	return nil, fmt.Errorf("no connection found from %s to %s", originIcao, destinationIcao)
 }
 
 func (fs *FlightSchedule) GetFlightCount() int64 {
