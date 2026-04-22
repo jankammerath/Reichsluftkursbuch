@@ -11,5 +11,5 @@ func main() {
 		log.Fatalf("failed to create flight schedule: %v", err)
 	}
 
-	println("Schedule loaded successfully with", flightSchedule.GetFlightCount(), "flights.")
+	println("Schedule loaded successfully with", flightSchedule.GetFlightCount(), "flights and", flightSchedule.GetRouteCount(), "routes.")
 }
