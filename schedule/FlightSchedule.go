@@ -3,6 +3,7 @@ package schedule
 import (
 	"fmt"
 	"math"
+	"sync"
 )
 
 const MAX_CONNECTING_MINUTES = 1440
@@ -69,9 +70,34 @@ func (fs *FlightSchedule) GetLatestDepartureTime() int64 {
 }
 
 func (fs *FlightSchedule) CalculateRoutes() {
+	type targetPair struct {
+		o Airport
+		d Airport
+	}
+
+	jobs := make(chan targetPair, len(fs.airports)*len(fs.airports))
+
 	for _, o := range fs.airports {
 		for _, d := range fs.airports {
 			if o.Icao != d.Icao {
+				jobs <- targetPair{o: o, d: d}
+			}
+		}
+	}
+	close(jobs)
+
+	earliest := fs.GetEarliestDepartureTime()
+	latest := fs.GetLatestDepartureTime()
+
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+
+	for i := 0; i < 16; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for pair := range jobs {
+				o, d := pair.o, pair.d
 				fmt.Println("Searching route ", o.Icao, "-", d.Icao, "...")
 
 				if !fs.hasAirportFlights(o.Icao) || !fs.hasAirportFlights(d.Icao) {
@@ -79,16 +105,21 @@ func (fs *FlightSchedule) CalculateRoutes() {
 				}
 
 				// iterate from earliest to latest departure time and find the first valid connection
-				for t := fs.GetEarliestDepartureTime(); t <= fs.GetLatestDepartureTime(); t += 86400 {
+				for t := earliest; t <= latest; t += 86400 {
 					if _, err := fs.GetConnection(o.Icao, d.Icao, t); err == nil {
+						mu.Lock()
 						fs.routes[o.Icao] = append(fs.routes[o.Icao], d.Icao)
+						mu.Unlock()
+
 						fmt.Println("Found route:", o.Icao, "-", d.Icao)
 						break
 					}
 				}
 			}
-		}
+		}()
 	}
+
+	wg.Wait()
 }
 
 func (fs *FlightSchedule) hasAirportFlights(icao string) bool {
