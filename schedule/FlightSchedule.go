@@ -10,8 +10,13 @@ func NewFlightSchedule() (*FlightSchedule, error) {
 	if err != nil {
 		return nil, err
 	}
+	flights, err := LoadFlights(airports)
+	if err != nil {
+		return nil, err
+	}
 	return &FlightSchedule{
 		airports: airports,
+		flights:  flights,
 	}, nil
 }
 
