@@ -75,7 +75,7 @@ func (fs *FlightSchedule) CalculateRoutes() {
 				fmt.Println("Searching route ", o.Icao, "-", d.Icao, "...")
 
 				if fs.hasAirportFlights(o.Icao) || fs.hasAirportFlights(d.Icao) {
-					break
+					continue
 				}
 
 				// iterate from earliest to latest departure time and find the first valid connection
