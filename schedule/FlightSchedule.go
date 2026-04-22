@@ -1,17 +1,17 @@
 package schedule
 
 type FlightSchedule struct {
-	airfields []Airfield
-	flights   []Flight
+	airports []Airport
+	flights  []Flight
 }
 
 func NewFlightSchedule() (*FlightSchedule, error) {
-	airfields, err := LoadAirfields("data/airports.json", "data/timezones.tsv")
+	airports, err := LoadAirports("data/airports.json", "data/timezones.tsv")
 	if err != nil {
 		return nil, err
 	}
 	return &FlightSchedule{
-		airfields: airfields,
+		airports: airports,
 	}, nil
 }
 

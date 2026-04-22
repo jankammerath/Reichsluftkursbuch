@@ -10,36 +10,36 @@ import (
 	"time"
 )
 
-type AirfieldTimezone struct {
+type AirportTimezone struct {
 	ValidFrom int64 `json:"validFrom"`
 	ValidTo   int64 `json:"validTo"`
 	UtcOffset int64 `json:"utcOffset"`
 }
 
-type Airfield struct {
-	Name        string             `json:"name"`
-	AltNames    []string           `json:"altNames,omitempty"`
-	AirportName string             `json:"airportName"`
-	Lat         float64            `json:"lat"`
-	Lon         float64            `json:"lon"`
-	Icao        string             `json:"icao"`
-	Iata        string             `json:"iata"`
-	Country     string             `json:"country"`
-	TimeZones   []AirfieldTimezone `json:"timeZones"`
+type Airport struct {
+	Name        string            `json:"name"`
+	AltNames    []string          `json:"altNames,omitempty"`
+	AirportName string            `json:"airportName"`
+	Lat         float64           `json:"lat"`
+	Lon         float64           `json:"lon"`
+	Icao        string            `json:"icao"`
+	Iata        string            `json:"iata"`
+	Country     string            `json:"country"`
+	TimeZones   []AirportTimezone `json:"timeZones"`
 }
 
-func LoadAirfields(airportsFile string, timezonesFile string) ([]Airfield, error) {
+func LoadAirports(airportsFile string, timezonesFile string) ([]Airport, error) {
 	data, err := os.ReadFile(airportsFile)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read airports file: %w", err)
 	}
 
-	var airfields []Airfield
+	var airfields []Airport
 	if err := json.Unmarshal(data, &airfields); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal airports: %w", err)
 	}
 
-	airfieldMap := make(map[string]*Airfield)
+	airfieldMap := make(map[string]*Airport)
 	for i := range airfields {
 		airfieldMap[airfields[i].Icao] = &airfields[i]
 	}
@@ -70,7 +70,7 @@ func LoadAirfields(airportsFile string, timezonesFile string) ([]Airfield, error
 			utcOffset, _ := strconv.ParseInt(offsetStr, 10, 64)
 
 			if af, exists := airfieldMap[icao]; exists {
-				af.TimeZones = append(af.TimeZones, AirfieldTimezone{
+				af.TimeZones = append(af.TimeZones, AirportTimezone{
 					ValidFrom: validFrom.Unix(),
 					ValidTo:   validTo.Unix(),
 					UtcOffset: utcOffset,
