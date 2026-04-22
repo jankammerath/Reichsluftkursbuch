@@ -66,9 +66,7 @@ func LoadAirfields(airportsFile string, timezonesFile string) ([]Airfield, error
 			validTo, _ := time.Parse("2006-01-02", parts[2])
 
 			offsetStr := parts[3]
-			if strings.HasPrefix(offsetStr, "+") {
-				offsetStr = strings.TrimPrefix(offsetStr, "+")
-			}
+			offsetStr = strings.TrimPrefix(offsetStr, "+")
 			utcOffset, _ := strconv.ParseInt(offsetStr, 10, 64)
 
 			if af, exists := airfieldMap[icao]; exists {
