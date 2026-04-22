@@ -79,7 +79,7 @@ func (fs *FlightSchedule) CalculateRoutes() {
 				}
 
 				// iterate from earliest to latest departure time and find the first valid connection
-				for t := fs.GetEarliestDepartureTime(); t <= fs.GetLatestDepartureTime(); t += 3600 {
+				for t := fs.GetEarliestDepartureTime(); t <= fs.GetLatestDepartureTime(); t += 86400 {
 					if _, err := fs.GetConnection(o.Icao, d.Icao, t); err == nil {
 						fs.routes[o.Icao] = append(fs.routes[o.Icao], d.Icao)
 						fmt.Println("Found route:", o.Icao, "-", d.Icao)
