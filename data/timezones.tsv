@@ -1,0 +1,4 @@
+icao    validFrom   validTo utcOffset
+EHAM    1936-01-01  1936-05-15  +1172
+EHAM    1936-05-15  1936-10-04  +4772
+EHAM    1936-10-04  1936-12-31  +1172
