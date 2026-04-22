@@ -78,7 +78,17 @@ func (fs *FlightSchedule) GetLatestDepartureTime() int64 {
 }
 
 func (fs *FlightSchedule) CalculateRoutes() {
+	for _, o := range fs.airports {
+		fs.routes[o.Icao] = make([]string, 0)
 
+		for _, d := range fs.airports {
+			if o.Icao != d.Icao {
+				if fs.hasAirportFlights(o.Icao) && fs.hasAirportFlights(d.Icao) {
+					fs.routes[o.Icao] = append(fs.routes[o.Icao], d.Icao)
+				}
+			}
+		}
+	}
 }
 
 func (fs *FlightSchedule) hasAirportFlights(icao string) bool {
