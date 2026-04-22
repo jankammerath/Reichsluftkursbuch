@@ -74,7 +74,7 @@ func (fs *FlightSchedule) CalculateRoutes() {
 			if o.Icao != d.Icao {
 				fmt.Println("Searching route ", o.Icao, "-", d.Icao, "...")
 
-				if fs.hasAirportFlights(o.Icao) || fs.hasAirportFlights(d.Icao) {
+				if !fs.hasAirportFlights(o.Icao) || !fs.hasAirportFlights(d.Icao) {
 					continue
 				}
 
