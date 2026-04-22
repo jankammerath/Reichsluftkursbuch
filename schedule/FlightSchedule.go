@@ -3,16 +3,16 @@ package schedule
 import (
 	"fmt"
 	"math"
-	"sync"
 )
 
 const MAX_CONNECTING_MINUTES = 1440
 const MIN_CONNECTING_MINUTES = 10
 
 type FlightSchedule struct {
-	airports []Airport
-	flights  []Flight
-	routes   map[string][]string
+	airports    []Airport
+	flights     []Flight
+	routes      map[string][]string
+	flightsFrom map[string][]*Flight
 }
 
 func NewFlightSchedule() (*FlightSchedule, error) {
@@ -25,9 +25,17 @@ func NewFlightSchedule() (*FlightSchedule, error) {
 		return nil, err
 	}
 	result := &FlightSchedule{
-		airports: airports,
-		flights:  flights,
-		routes:   make(map[string][]string),
+		airports:    airports,
+		flights:     flights,
+		routes:      make(map[string][]string),
+		flightsFrom: make(map[string][]*Flight),
+	}
+
+	for i := range flights {
+		f := &flights[i]
+		if f.origin != nil && f.destination != nil {
+			result.flightsFrom[f.origin.Icao] = append(result.flightsFrom[f.origin.Icao], f)
+		}
 	}
 
 	result.CalculateRoutes()
@@ -70,56 +78,7 @@ func (fs *FlightSchedule) GetLatestDepartureTime() int64 {
 }
 
 func (fs *FlightSchedule) CalculateRoutes() {
-	type targetPair struct {
-		o Airport
-		d Airport
-	}
 
-	jobs := make(chan targetPair, len(fs.airports)*len(fs.airports))
-
-	for _, o := range fs.airports {
-		for _, d := range fs.airports {
-			if o.Icao != d.Icao {
-				jobs <- targetPair{o: o, d: d}
-			}
-		}
-	}
-	close(jobs)
-
-	earliest := fs.GetEarliestDepartureTime()
-	latest := fs.GetLatestDepartureTime()
-
-	var wg sync.WaitGroup
-	var mu sync.Mutex
-
-	for i := 0; i < 16; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for pair := range jobs {
-				o, d := pair.o, pair.d
-				fmt.Println("Searching route ", o.Icao, "-", d.Icao, "...")
-
-				if !fs.hasAirportFlights(o.Icao) || !fs.hasAirportFlights(d.Icao) {
-					continue
-				}
-
-				// iterate from earliest to latest departure time and find the first valid connection
-				for t := earliest; t <= latest; t += 86400 {
-					if _, err := fs.GetConnection(o.Icao, d.Icao, t); err == nil {
-						mu.Lock()
-						fs.routes[o.Icao] = append(fs.routes[o.Icao], d.Icao)
-						mu.Unlock()
-
-						fmt.Println("Found route:", o.Icao, "-", d.Icao)
-						break
-					}
-				}
-			}
-		}()
-	}
-
-	wg.Wait()
 }
 
 func (fs *FlightSchedule) hasAirportFlights(icao string) bool {
@@ -133,7 +92,7 @@ func (fs *FlightSchedule) hasAirportFlights(icao string) bool {
 
 // GetConnection finds the fastest flight path from originIcao to destinationIcao
 // departing at or after the given departureTime.
-func (fs *FlightSchedule) GetConnection(originIcao string, destinationIcao string, departureTime int64) ([]Flight, error) {
+func (fs *FlightSchedule) GetConnection(originIcao string, destinationIcao string, departureTime int64) ([]*Flight, error) {
 	if originIcao == destinationIcao {
 		return nil, fmt.Errorf("origin and destination cannot be the same")
 	}
@@ -142,27 +101,18 @@ func (fs *FlightSchedule) GetConnection(originIcao string, destinationIcao strin
 		return nil, fmt.Errorf("no flights found for origin or destination")
 	}
 
-	// Build an adjacency list to quickly look up departing flights by origin ICAO.
-	// (In a production system, this index should be built once in NewFlightSchedule).
-	flightsFrom := make(map[string][]Flight)
-	for _, f := range fs.flights {
-		if f.origin != nil && f.destination != nil {
-			flightsFrom[f.origin.Icao] = append(flightsFrom[f.origin.Icao], f)
-		}
-	}
-
 	// State represents a node in our BFS queue
 	type State struct {
 		airport string
 		time    int64
-		path    []Flight
+		path    []*Flight
 	}
 
 	queue := []State{
-		{airport: originIcao, time: departureTime, path: make([]Flight, 0)},
+		{airport: originIcao, time: departureTime, path: make([]*Flight, 0)},
 	}
 
-	var bestPath []Flight
+	var bestPath []*Flight
 	bestFinalArrival := int64(math.MaxInt64)
 
 	// Limit connections to avoid combinatorial explosion (4 legs = up to 3 layovers)
@@ -187,7 +137,7 @@ func (fs *FlightSchedule) GetConnection(originIcao string, destinationIcao strin
 		}
 
 		// Evaluate all outgoing flights from the current airport
-		for _, f := range flightsFrom[curr.airport] {
+		for _, f := range fs.flightsFrom[curr.airport] {
 			// Optimization: Skip paths that already arrive later than our successful best path
 			if f.arrivalTime >= bestFinalArrival {
 				continue
@@ -214,7 +164,7 @@ func (fs *FlightSchedule) GetConnection(originIcao string, destinationIcao strin
 
 			if isValid {
 				// Create a new path slice to prevent mutating the shared underlying array
-				newPath := make([]Flight, len(curr.path), len(curr.path)+1)
+				newPath := make([]*Flight, len(curr.path), len(curr.path)+1)
 				copy(newPath, curr.path)
 				newPath = append(newPath, f)
 
