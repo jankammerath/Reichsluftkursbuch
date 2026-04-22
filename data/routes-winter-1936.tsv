@@ -268,3 +268,7 @@ number  origin	destination	departs	arrives	validFrom	validTo	monday	tuesday	wedn
 
 156 EDLW    EDDK    1330    1350    1936-10-04	1937-04-03	1	1	1	1	1	1	0
 156 EDDK    EDLW    1215    1235    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+156 EDLW    EDDP    1245    1400    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+156 EDDP    EDLW    1200    1315    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+156 EDDP    EDDC    1415    1445    1936-10-04	1937-04-03	1	1	1	1	1	1	0
+156 EDDC    EDDP    1120    1150    1936-10-04	1937-04-03	1	1	1	1	1	1	0
