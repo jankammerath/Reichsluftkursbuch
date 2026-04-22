@@ -20,7 +20,7 @@ func TestGetConnection(t *testing.T) {
 
 	depTime, _ := time.Parse("2006-01-02", "1936-11-16")
 
-	flights, err := fs.getConnection("EDDI", "EGCR", depTime.Unix())
+	flights, err := fs.GetConnection("EDDI", "EGCR", depTime.Unix())
 	if err != nil {
 		t.Fatalf("failed to get connection: %v", err)
 	}

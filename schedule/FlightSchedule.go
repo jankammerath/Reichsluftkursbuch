@@ -11,6 +11,7 @@ const MIN_CONNECTING_MINUTES = 10
 type FlightSchedule struct {
 	airports []Airport
 	flights  []Flight
+	routes   map[string][]string
 }
 
 func NewFlightSchedule() (*FlightSchedule, error) {
@@ -25,16 +26,89 @@ func NewFlightSchedule() (*FlightSchedule, error) {
 	result := &FlightSchedule{
 		airports: airports,
 		flights:  flights,
+		routes:   make(map[string][]string),
 	}
+
+	result.CalculateRoutes()
 
 	return result, nil
 }
 
-// getConnection finds the fastest flight path from originIcao to destinationIcao
+func (fs *FlightSchedule) GetRouteCount() int64 {
+	var count int64
+	for _, destinations := range fs.routes {
+		count += int64(len(destinations))
+	}
+	return count
+}
+
+func (fs *FlightSchedule) GetEarliestDepartureTime() int64 {
+	if len(fs.flights) == 0 {
+		return 0
+	}
+	earliest := fs.flights[0].departureTime
+	for _, f := range fs.flights {
+		if f.departureTime < earliest {
+			earliest = f.departureTime
+		}
+	}
+	return earliest
+}
+
+func (fs *FlightSchedule) GetLatestDepartureTime() int64 {
+	if len(fs.flights) == 0 {
+		return 0
+	}
+	latest := fs.flights[0].departureTime
+	for _, f := range fs.flights {
+		if f.departureTime > latest {
+			latest = f.departureTime
+		}
+	}
+	return latest
+}
+
+func (fs *FlightSchedule) CalculateRoutes() {
+	for _, o := range fs.airports {
+		for _, d := range fs.airports {
+			if o.Icao != d.Icao {
+				fmt.Println("Searching route ", o.Icao, "-", d.Icao, "...")
+
+				if fs.hasAirportFlights(o.Icao) || fs.hasAirportFlights(d.Icao) {
+					break
+				}
+
+				// iterate from earliest to latest departure time and find the first valid connection
+				for t := fs.GetEarliestDepartureTime(); t <= fs.GetLatestDepartureTime(); t += 3600 {
+					if _, err := fs.GetConnection(o.Icao, d.Icao, t); err == nil {
+						fs.routes[o.Icao] = append(fs.routes[o.Icao], d.Icao)
+						fmt.Println("Found route:", o.Icao, "-", d.Icao)
+						break
+					}
+				}
+			}
+		}
+	}
+}
+
+func (fs *FlightSchedule) hasAirportFlights(icao string) bool {
+	for _, f := range fs.flights {
+		if (f.origin != nil && f.origin.Icao == icao) || (f.destination != nil && f.destination.Icao == icao) {
+			return true
+		}
+	}
+	return false
+}
+
+// GetConnection finds the fastest flight path from originIcao to destinationIcao
 // departing at or after the given departureTime.
-func (fs *FlightSchedule) getConnection(originIcao string, destinationIcao string, departureTime int64) ([]Flight, error) {
+func (fs *FlightSchedule) GetConnection(originIcao string, destinationIcao string, departureTime int64) ([]Flight, error) {
 	if originIcao == destinationIcao {
 		return nil, fmt.Errorf("origin and destination cannot be the same")
+	}
+
+	if !fs.hasAirportFlights(originIcao) || !fs.hasAirportFlights(destinationIcao) {
+		return nil, fmt.Errorf("no flights found for origin or destination")
 	}
 
 	// Build an adjacency list to quickly look up departing flights by origin ICAO.
