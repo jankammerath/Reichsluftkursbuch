@@ -367,13 +367,17 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
         }
     }
 
-    let next_day_badge = if it.next_day_arrival {
-        match lang {
-            Lang::De => r#"<span class="next-day-badge">+1T</span>"#,
-            Lang::En => r#"<span class="next-day-badge">+1d</span>"#,
-        }
+    let next_day_badge = if it.arrival_day_offset > 0 {
+        let suffix = match lang {
+            Lang::De => "T",
+            Lang::En => "d",
+        };
+        format!(
+            r#"<span class="next-day-badge">+{}{}</span>"#,
+            it.arrival_day_offset, suffix
+        )
     } else {
-        ""
+        String::new()
     };
 
     let _ = write!(
@@ -435,9 +439,11 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
         }
     }
     for c in &codes {
+        let extra = if c.starts_with("DZR") { " zeppelin" } else { "" };
         let _ = write!(
             out,
-            r#"<span class="flight-badge mono">{}</span>"#,
+            r#"<span class="flight-badge{} mono">{}</span>"#,
+            extra,
             escape_html(c)
         );
     }
@@ -532,9 +538,11 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
         let f_dep = unix_to_local_hhmm(f.dep_utc, fo.utc_offset(f.dep_utc));
         let f_arr = unix_to_local_hhmm(f.arr_utc, fd.utc_offset(f.arr_utc));
         let f_dist = distance_km(fo, fd).round();
+        let leg_extra = if f.carrier == "DZR" { " zeppelin" } else { "" };
         let _ = write!(
             out,
-            r#"<div class="leg-row"><div><div><span class="flight-badge mono">{}</span><span class="leg-times mono" style="margin-left:0.4rem;">{} → {}</span></div><div class="leg-route" style="margin-top:0.2rem;"><strong>{}</strong> ({}) → <strong>{}</strong> ({})</div><div class="leg-meta mono">{} {} · {:.0} km · {} → {}</div></div><div class="mono" style="text-align:right; font-size:0.84rem;">"#,
+            r#"<div class="leg-row"><div><div><span class="flight-badge{} mono">{}</span><span class="leg-times mono" style="margin-left:0.4rem;">{} → {}</span></div><div class="leg-route" style="margin-top:0.2rem;"><strong>{}</strong> ({}) → <strong>{}</strong> ({})</div><div class="leg-meta mono">{} {} · {:.0} km · {} → {}</div></div><div class="mono" style="text-align:right; font-size:0.84rem;">"#,
+            leg_extra,
             escape_html(&f.display_code()),
             f_dep,
             f_arr,

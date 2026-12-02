@@ -149,12 +149,61 @@ mod tests {
     #[test]
     fn test_embedded_stats() {
         let s = get_schedule();
-        assert_eq!(s.stats.airport_count, 73);
-        assert_eq!(s.stats.active_airport_count, 72);
-        assert_eq!(s.stats.flight_count, 93_135);
-        assert_eq!(s.stats.price_rule_count, 401);
+        assert_eq!(s.stats.airport_count, 76);
+        assert_eq!(s.stats.active_airport_count, 75);
+        assert_eq!(s.stats.flight_count, 93_177);
+        assert_eq!(s.stats.price_rule_count, 409);
         assert_eq!(s.stats.earliest_date, "1935-10-06");
-        assert_eq!(s.stats.latest_date, "1937-04-03");
+        assert_eq!(s.stats.latest_date, "1937-05-03");
+    }
+
+    #[test]
+    fn test_hindenburg_transatlantic_and_connections() {
+        let s = get_schedule();
+        // Direct Hindenburg Frankfurt -> Lakehurst (Aug 5, 1936, 75h56m)
+        let html = render::render_search_html(
+            s,
+            "EDDF",
+            "KNEL",
+            "1936-08-05",
+            "",
+            0,
+            "arrival",
+            Lang::En,
+        );
+        assert!(html.contains("DZR LZ129"));
+        assert!(html.contains("75h 56m"));
+        assert!(html.contains("RM 1000"));
+        assert!(html.contains("+3d"));
+
+        // Connecting Berlin -> Frankfurt (DLH) -> Lakehurst (DZR LZ129)
+        let conn = render::render_search_html(
+            s,
+            "EDDI",
+            "KNEL",
+            "1936-08-05",
+            "",
+            2,
+            "arrival",
+            Lang::En,
+        );
+        assert!(conn.contains("DZR LZ129"));
+        assert!(conn.contains("DLH"));
+
+        // Frankfurt -> Rio de Janeiro (July 20, 1936, RM 1500)
+        let rio = render::render_search_html(
+            s,
+            "EDDF",
+            "SBSC",
+            "1936-07-20",
+            "",
+            0,
+            "arrival",
+            Lang::De,
+        );
+        assert!(rio.contains("DZR LZ129"));
+        assert!(rio.contains("RM 1500"));
+        assert!(rio.contains("+4T"));
     }
 
     #[test]

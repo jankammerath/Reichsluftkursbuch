@@ -303,6 +303,18 @@
         "country": "lt"
     },
     {
+        "name": "Lakehurst",
+        "altNames": [
+            "New York"
+        ],
+        "airportName": "Naval Air Station Lakehurst",
+        "lat": 40.033333,
+        "lon": -74.353611,
+        "icao": "KNEL",
+        "iata": "NEL",
+        "country": "us"
+    },
+    {
         "name": "Langeoog",
         "airportName": "Langeoog",
         "lat": 53.743056,
@@ -472,6 +484,18 @@
         "country": "cz"
     },
     {
+        "name": "Recife",
+        "altNames": [
+            "Pernambuco"
+        ],
+        "airportName": "Jiquiá",
+        "lat": -8.083333,
+        "lon": -34.933333,
+        "icao": "SBRF",
+        "iata": "REC",
+        "country": "br"
+    },
+    {
         "name": "Reval",
         "airportName": "Ülemiste",
         "lat": 59.413611,
@@ -488,6 +512,15 @@
         "icao": "EVRS",
         "iata": "RIX",
         "country": "lv"
+    },
+    {
+        "name": "Rio de Janeiro",
+        "airportName": "Bartolomeu de Gusmão (Santa Cruz)",
+        "lat": -22.9325,
+        "lon": -43.719167,
+        "icao": "SBSC",
+        "iata": "SNZ",
+        "country": "br"
     },
     {
         "name": "Rom",

@@ -7,13 +7,15 @@ const TIMEZONES_TSV: &str = include_str!("../data/timezones.tsv");
 const ROUTES_W35: &str = include_str!("../data/routes/dlh_winter-1935.tsv");
 const ROUTES_S36: &str = include_str!("../data/routes/dlh_summer-1936.tsv");
 const ROUTES_W36: &str = include_str!("../data/routes/dlh_winter-1936.tsv");
+const ROUTES_HINDENBURG: &str = include_str!("../data/routes/dzr_hindenburg-1936-1937.tsv");
 const PRICES_W35: &str = include_str!("../data/prices/dlh_winter-1935.tsv");
 const PRICES_S36: &str = include_str!("../data/prices/dlh_summer-1936.tsv");
 const PRICES_W36: &str = include_str!("../data/prices/dlh_winter-1936.tsv");
+const PRICES_HINDENBURG: &str = include_str!("../data/prices/dzr_hindenburg-1936-1937.tsv");
 
 pub const MIN_CONNECTING_SECS: i64 = 10 * 60;
 pub const MAX_CONNECTING_SECS: i64 = 1440 * 60;
-const MAX_TOTAL_TRIP_SECS: i64 = 72 * 3600;
+const MAX_TOTAL_TRIP_SECS: i64 = 168 * 3600;
 
 #[derive(Clone, Debug)]
 pub struct AirportTimezone {
@@ -107,6 +109,7 @@ pub struct RouteRule {
     pub dest_idx: usize,
     pub dep_secs: i64,
     pub arr_secs: i64,
+    pub duration_mins: Option<i64>,
     pub valid_from: i32,
     pub valid_to: i32,
     pub active_days: [bool; 7],
@@ -174,7 +177,7 @@ pub struct Itinerary {
     pub total_distance_km: f64,
     pub stops: usize,
     pub fare: FareQuote,
-    pub next_day_arrival: bool,
+    pub arrival_day_offset: i32,
 }
 
 #[derive(Clone, Debug)]
@@ -251,7 +254,12 @@ impl FlightSchedule {
         let mut earliest_days = i32::MAX;
         let mut latest_days = i32::MIN;
 
-        for raw in [ROUTES_W35, ROUTES_S36, ROUTES_W36] {
+        for (carrier, raw) in [
+            ("DLH", ROUTES_W35),
+            ("DLH", ROUTES_S36),
+            ("DLH", ROUTES_W36),
+            ("DZR", ROUTES_HINDENBURG),
+        ] {
             for (idx, line) in raw.lines().enumerate() {
                 let line = line.trim();
                 if idx == 0 || line.is_empty() {
@@ -283,6 +291,7 @@ impl FlightSchedule {
                 let dep_mm: i64 = dep_str[2..4].parse().unwrap_or(0);
                 let arr_hh: i64 = arr_str[..2].parse().unwrap_or(0);
                 let arr_mm: i64 = arr_str[2..4].parse().unwrap_or(0);
+                let duration_mins = cols.get(14).and_then(|s| s.trim().parse::<i64>().ok());
 
                 let mut active_days = [false; 7];
                 for wd in 0..7 {
@@ -310,12 +319,13 @@ impl FlightSchedule {
                 active_airports[d_idx] = true;
 
                 let rule = RouteRule {
-                    carrier: "DLH",
+                    carrier,
                     flight_number: cols[0].trim().to_string(),
                     origin_idx: o_idx,
                     dest_idx: d_idx,
                     dep_secs: dep_hh * 3600 + dep_mm * 60,
                     arr_secs: arr_hh * 3600 + arr_mm * 60,
+                    duration_mins,
                     valid_from: vf,
                     valid_to: vt,
                     active_days,
@@ -328,7 +338,7 @@ impl FlightSchedule {
         // Load prices
         let mut price_index: HashMap<String, Vec<FareRule>> = HashMap::new();
         let mut price_rule_count = 0usize;
-        for raw in [PRICES_W35, PRICES_S36, PRICES_W36] {
+        for raw in [PRICES_W35, PRICES_S36, PRICES_W36, PRICES_HINDENBURG] {
             for (idx, line) in raw.lines().enumerate() {
                 let line = line.trim();
                 if idx == 0 || line.is_empty() {
@@ -409,12 +419,17 @@ impl FlightSchedule {
         let dep_local = base_local + rule.dep_secs;
         let dep_utc = dep_local - origin.utc_offset(dep_local);
 
-        let mut arr_local = base_local + rule.arr_secs;
-        let mut arr_utc = arr_local - dest.utc_offset(arr_local);
-        if arr_utc <= dep_utc {
-            arr_local += 86400;
-            arr_utc = arr_local - dest.utc_offset(arr_local);
-        }
+        let arr_utc = if let Some(dur_mins) = rule.duration_mins {
+            dep_utc + dur_mins * 60
+        } else {
+            let mut arr_local = base_local + rule.arr_secs;
+            let mut arr = arr_local - dest.utc_offset(arr_local);
+            if arr <= dep_utc {
+                arr_local += 86400;
+                arr = arr_local - dest.utc_offset(arr_local);
+            }
+            arr
+        };
 
         Some(Flight {
             carrier: rule.carrier,
@@ -459,7 +474,8 @@ impl FlightSchedule {
 
         let mut out = Vec::new();
         for rule in &self.rules_to[airport_idx] {
-            let start = (day - 1).max(rule.valid_from);
+            let lookback = if rule.duration_mins.is_some() { 6 } else { 1 };
+            let start = (day - lookback).max(rule.valid_from);
             let end = (day + 1).min(rule.valid_to);
             for d in start..=end {
                 if let Some(f) = self.instantiate_rule_on_day(rule, d) {
@@ -757,8 +773,8 @@ impl FlightSchedule {
 
         let dep_off = self.airports[first.origin_idx].utc_offset(first.dep_utc);
         let arr_off = self.airports[last.dest_idx].utc_offset(last.arr_utc);
-        let next_day =
-            unix_to_local_days(last.arr_utc, arr_off) != unix_to_local_days(first.dep_utc, dep_off);
+        let arrival_day_offset =
+            unix_to_local_days(last.arr_utc, arr_off) - unix_to_local_days(first.dep_utc, dep_off);
         let fare = self.price_itinerary(&legs);
 
         Itinerary {
@@ -767,7 +783,7 @@ impl FlightSchedule {
             stops: legs.len() - 1,
             layovers,
             fare,
-            next_day_arrival: next_day,
+            arrival_day_offset,
             flights: legs,
         }
     }

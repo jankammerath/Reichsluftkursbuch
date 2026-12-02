@@ -21,7 +21,7 @@
         <span class="stat-pill"><strong id="stat-airports">–</strong> <span data-i18n="statAirports">Airports</span></span>
         <span class="stat-pill"><strong id="stat-flights" class="mono">–</strong> <span data-i18n="statFlights">Flights</span></span>
         <span class="stat-pill"><strong id="stat-prices">–</strong> <span data-i18n="statPrices">Fares</span></span>
-        <span class="stat-pill mono" id="stat-range">1935-10-06 – 1937-04-03</span>
+        <span class="stat-pill mono" id="stat-range">1935-10-06 – 1937-05-03</span>
       </div>
     </div>
   </header>
@@ -65,12 +65,12 @@
 
           <div class="field">
             <label for="date" data-i18n="lblDate">Outbound</label>
-            <input type="date" name="date" id="date" value="1936-08-05" min="1935-10-06" max="1937-04-03" required>
+            <input type="date" name="date" id="date" value="1936-08-05" min="1935-10-06" max="1937-05-03" required>
           </div>
 
           <div class="field">
             <label for="returnDate" data-i18n="lblReturnDate">Return (optional)</label>
-            <input type="date" name="returnDate" id="returnDate" value="" min="1935-10-06" max="1937-04-03">
+            <input type="date" name="returnDate" id="returnDate" value="" min="1935-10-06" max="1937-05-03">
           </div>
         </div>
 
@@ -117,11 +117,12 @@
       <div id="results">
         <div class="card empty-state" id="welcome-card">
           <h3 data-i18n="welcomeTitle">Welcome to the Digital Reichsluftkursbuch</h3>
-          <p data-i18n-html="welcomeText">Select an origin, destination, and date between <strong class="mono">1935-10-06</strong> and <strong class="mono">1937-04-03</strong>.</p>
+          <p data-i18n-html="welcomeText">Select an origin, destination, and date between <strong class="mono">1935-10-06</strong> and <strong class="mono">1937-05-03</strong>.</p>
           <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap; margin-top:1rem;">
             <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','EGCR','1936-11-16')" data-i18n="quickLon">Berlin → London (Winter 36)</button>
             <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','LIRU','1936-08-05')" data-i18n="quickRom">Berlin → Rome (Summer 36)</button>
-            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','UUMU','1936-08-05')" data-i18n="quickMos">Berlin → Moscow (Summer 36)</button>
+            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','KNEL','1936-08-05')" data-i18n="quickNyc">Berlin → Lakehurst / NY (Hindenburg)</button>
+            <button type="button" class="btn-secondary" onclick="quickSearch('EDDF','SBSC','1936-07-20')" data-i18n="quickRio">Frankfurt → Rio de Janeiro (Hindenburg)</button>
             <button type="button" class="btn-secondary" onclick="quickSearch('EDDH','EDWR','1936-07-15')" data-i18n="quickBor">Hamburg → Borkum (Island Service)</button>
             <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','ESSB','1936-08-05')" data-i18n="quickSto">Berlin → Stockholm (Olympics 36)</button>
           </div>

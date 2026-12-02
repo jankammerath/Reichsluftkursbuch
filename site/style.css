@@ -508,6 +508,11 @@ body {
   letter-spacing: 0.03em;
 }
 
+.flight-badge.zeppelin {
+  background: var(--gold);
+  color: var(--navy);
+}
+
 .badge-direct {
   background: var(--green-soft);
   color: var(--green);

@@ -130,14 +130,17 @@ pub fn season_label(days: i32, lang: Lang) -> &'static str {
     let s36_start = ymd_to_days(1936, 4, 19);
     let s36_end = ymd_to_days(1936, 10, 3);
     let w36_start = ymd_to_days(1936, 10, 4);
+    let w36_end = ymd_to_days(1937, 4, 3);
     match lang {
         Lang::De => {
             if days <= w35_end {
                 "Winterflugplan 1935/36"
             } else if days >= s36_start && days <= s36_end {
                 "Sommerflugplan 1936 (Olympia)"
-            } else if days >= w36_start {
+            } else if days >= w36_start && days <= w36_end {
                 "Winterflugplan 1936/37"
+            } else if days > w36_end {
+                "Frühjahr 1937 (Zeppelin)"
             } else {
                 "Übergangszeitraum"
             }
@@ -147,8 +150,10 @@ pub fn season_label(days: i32, lang: Lang) -> &'static str {
                 "Winter Timetable 1935/36"
             } else if days >= s36_start && days <= s36_end {
                 "Summer Timetable 1936 (Olympics)"
-            } else if days >= w36_start {
+            } else if days >= w36_start && days <= w36_end {
                 "Winter Timetable 1936/37"
+            } else if days > w36_end {
+                "Spring 1937 (Zeppelin)"
             } else {
                 "Transition Period"
             }
