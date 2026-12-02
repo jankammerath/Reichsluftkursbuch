@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reichsluftkursbuch 1935–1937 · Historischer Flugplan</title>
+  <title>Reichsluftkursbuch 1935–1937 · Historic Flight Timetable</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
@@ -13,13 +13,13 @@
       <div class="brand">
         <div>
           <h1>Reichsluftkursbuch</h1>
-          <p class="brand-sub">Historischer Flugplan &amp; Tarifauskunft (1935–1937)</p>
+          <p class="brand-sub" data-i18n="brandSub">Historic Flight Timetable &amp; Fare Guide (1935–1937)</p>
         </div>
       </div>
       <div class="header-stats">
-        <span class="stat-pill"><strong id="stat-airports">–</strong> Flughäfen</span>
-        <span class="stat-pill"><strong id="stat-flights" class="mono">–</strong> Flüge</span>
-        <span class="stat-pill"><strong id="stat-prices">–</strong> Tarife</span>
+        <span class="stat-pill"><strong id="stat-airports">–</strong> <span data-i18n="statAirports">Airports</span></span>
+        <span class="stat-pill"><strong id="stat-flights" class="mono">–</strong> <span data-i18n="statFlights">Flights</span></span>
+        <span class="stat-pill"><strong id="stat-prices">–</strong> <span data-i18n="statPrices">Fares</span></span>
         <span class="stat-pill mono" id="stat-range">1935-10-06 – 1937-04-03</span>
       </div>
     </div>
@@ -27,15 +27,21 @@
 
   <nav class="nav-bar">
     <div class="nav-inner">
-      <button type="button" class="nav-tab active" id="tab-search" onclick="switchTab('search')">
-        Verbindungssuche
-      </button>
-      <button type="button" class="nav-tab" id="tab-departures" onclick="openDepartures()">
-        Abflugtafel
-      </button>
-      <button type="button" class="nav-tab" id="tab-airports" onclick="openAirports()">
-        Flughäfen (<span id="tab-airports-count">–</span>)
-      </button>
+      <div class="nav-tabs">
+        <button type="button" class="nav-tab active" id="tab-search" onclick="switchTab('search')" data-i18n="tabSearch">
+          Flight Search
+        </button>
+        <button type="button" class="nav-tab" id="tab-departures" onclick="openDepartures()" data-i18n="tabDepartures">
+          Departures
+        </button>
+        <button type="button" class="nav-tab" id="tab-airports" onclick="openAirports()">
+          <span data-i18n="tabAirports">Airports</span> (<span id="tab-airports-count">–</span>)
+        </button>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" id="lang-en" onclick="setLanguage('en')">EN</button>
+        <button type="button" class="lang-btn" id="lang-de" onclick="setLanguage('de')">DE</button>
+      </div>
     </div>
   </nav>
 
@@ -45,72 +51,72 @@
       <form class="card" id="search-form" onsubmit="event.preventDefault(); runSearch(true);">
         <div class="search-grid">
           <div class="field">
-            <label for="from">Abflug (Von)</label>
+            <label for="from" data-i18n="lblFrom">Origin (From)</label>
             <select name="from" id="from" required></select>
           </div>
 
-          <button type="button" class="swap-btn" title="Abflug und Ziel tauschen" onclick="swapAirports()">⇄</button>
+          <button type="button" class="swap-btn" id="swap-btn" title="Swap origin and destination" onclick="swapAirports()">⇄</button>
 
           <div class="field">
-            <label for="to">Ziel (Nach)</label>
+            <label for="to" data-i18n="lblTo">Destination (To)</label>
             <select name="to" id="to" required></select>
           </div>
 
           <div class="field">
-            <label for="date">Hinflug</label>
+            <label for="date" data-i18n="lblDate">Outbound</label>
             <input type="date" name="date" id="date" value="1936-08-05" min="1935-10-06" max="1937-04-03" required>
           </div>
 
           <div class="field">
-            <label for="returnDate">Rückflug (optional)</label>
+            <label for="returnDate" data-i18n="lblReturnDate">Return (optional)</label>
             <input type="date" name="returnDate" id="returnDate" value="" min="1935-10-06" max="1937-04-03">
           </div>
         </div>
 
         <div class="search-options">
           <div class="season-pills">
-            <span>Flugplan-Saison:</span>
-            <button type="button" class="pill-btn" onclick="setDate('1935-11-18')">Winter 1935/36</button>
-            <button type="button" class="pill-btn" onclick="setDate('1936-08-05')">Sommer 1936 (Olympia)</button>
-            <button type="button" class="pill-btn" onclick="setDate('1936-11-16')">Winter 1936/37</button>
+            <span data-i18n="lblSeason">Timetable season:</span>
+            <button type="button" class="pill-btn" onclick="setDate('1935-11-18')" data-i18n="seasonW35">Winter 1935/36</button>
+            <button type="button" class="pill-btn" onclick="setDate('1936-08-05')" data-i18n="seasonS36">Summer 1936 (Olympics)</button>
+            <button type="button" class="pill-btn" onclick="setDate('1936-11-16')" data-i18n="seasonW36">Winter 1936/37</button>
           </div>
 
           <div class="filter-controls">
             <div class="field" style="flex-direction: row; align-items: center; gap: 0.4rem;">
-              <label for="maxStops" style="margin:0;">Max. Umstiege:</label>
+              <label for="maxStops" style="margin:0;" data-i18n="lblMaxStops">Max. stops:</label>
               <select name="maxStops" id="maxStops" style="width:auto; padding:0.4rem 0.6rem;">
-                <option value="0">Direktflug</option>
-                <option value="1">Max. 1</option>
-                <option value="2" selected>Max. 2</option>
-                <option value="3">Max. 3</option>
+                <option value="0" data-i18n="optStops0">Direct only</option>
+                <option value="1" data-i18n="optStops1">Max. 1</option>
+                <option value="2" selected data-i18n="optStops2">Max. 2</option>
+                <option value="3" data-i18n="optStops3">Max. 3</option>
               </select>
             </div>
 
             <div class="field" style="flex-direction: row; align-items: center; gap: 0.4rem;">
-              <label for="sort" style="margin:0;">Sortierung:</label>
+              <label for="sort" style="margin:0;" data-i18n="lblSort">Sort by:</label>
               <select name="sort" id="sort" style="width:auto; padding:0.4rem 0.6rem;">
-                <option value="arrival" selected>Früheste Ankunft</option>
-                <option value="duration">Kürzeste Flugzeit</option>
-                <option value="price">Günstigster Preis</option>
-                <option value="stops">Wenigste Umstiege</option>
+                <option value="arrival" selected data-i18n="optSortArrival">Earliest arrival</option>
+                <option value="duration" data-i18n="optSortDuration">Shortest duration</option>
+                <option value="price" data-i18n="optSortPrice">Lowest fare</option>
+                <option value="stops" data-i18n="optSortStops">Fewest stops</option>
               </select>
             </div>
 
-            <button type="submit" class="btn-primary">Flüge suchen</button>
+            <button type="submit" class="btn-primary" data-i18n="btnSearch">Search flights</button>
           </div>
         </div>
       </form>
 
       <div id="results">
         <div class="card empty-state" id="welcome-card">
-          <h3>Willkommen beim digitalen Reichsluftkursbuch</h3>
-          <p>Wählen Sie Abflug- und Zielflughafen sowie ein Datum zwischen <strong class="mono">1935-10-06</strong> und <strong class="mono">1937-04-03</strong>.</p>
+          <h3 data-i18n="welcomeTitle">Welcome to the Digital Reichsluftkursbuch</h3>
+          <p data-i18n-html="welcomeText">Select an origin, destination, and date between <strong class="mono">1935-10-06</strong> and <strong class="mono">1937-04-03</strong>.</p>
           <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap; margin-top:1rem;">
-            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','EGCR','1936-11-16')">Berlin → London (Winter 36)</button>
-            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','LIRU','1936-08-05')">Berlin → Rom (Sommer 36)</button>
-            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','UUMU','1936-08-05')">Berlin → Moskau (Sommer 36)</button>
-            <button type="button" class="btn-secondary" onclick="quickSearch('EDDH','EDWR','1936-07-15')">Hamburg → Borkum (Inselverkehr)</button>
-            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','ESSB','1936-08-05')">Berlin → Stockholm (Olympia 36)</button>
+            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','EGCR','1936-11-16')" data-i18n="quickLon">Berlin → London (Winter 36)</button>
+            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','LIRU','1936-08-05')" data-i18n="quickRom">Berlin → Rome (Summer 36)</button>
+            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','UUMU','1936-08-05')" data-i18n="quickMos">Berlin → Moscow (Summer 36)</button>
+            <button type="button" class="btn-secondary" onclick="quickSearch('EDDH','EDWR','1936-07-15')" data-i18n="quickBor">Hamburg → Borkum (Island Service)</button>
+            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','ESSB','1936-08-05')" data-i18n="quickSto">Berlin → Stockholm (Olympics 36)</button>
           </div>
         </div>
       </div>
@@ -119,7 +125,7 @@
     <!-- TAB 2: DEPARTURES BOARD -->
     <section id="panel-departures" style="display:none;">
       <div id="departures-panel">
-        <div class="card empty-state">Lade Abflugtafel...</div>
+        <div class="card empty-state" data-i18n="loadingBoard">Loading flight board...</div>
       </div>
     </section>
 
@@ -128,12 +134,13 @@
       <div class="card">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem;">
           <div>
-            <h2 class="results-title" style="margin:0;">Historisches Flughafenverzeichnis (1935–1937)</h2>
-            <div class="results-meta"><span id="airports-shown-count">0</span> Flughäfen angezeigt</div>
+            <h2 class="results-title" style="margin:0;" data-i18n="airportsTitle">Historic Airport Directory (1935–1937)</h2>
+            <div class="results-meta"><span id="airports-shown-count">0</span> <span data-i18n="airportsShown">airports shown</span></div>
           </div>
           <div class="field" style="width:280px;">
             <input type="search" id="airports-filter"
-                   placeholder="Stadt, Flughafen, ICAO oder Land..."
+                   placeholder="City, airport, ICAO or country..."
+                   data-i18n-placeholder="airportsPlaceholder"
                    oninput="filterAirports()">
           </div>
         </div>
@@ -141,13 +148,13 @@
           <table class="timetable">
             <thead>
               <tr>
-                <th>Stadt</th>
-                <th>Flughafen (1936)</th>
+                <th data-i18n="thCity">City</th>
+                <th data-i18n="thAirport">Airport (1936)</th>
                 <th>ICAO / IATA</th>
-                <th>Land</th>
-                <th>Winterzeit</th>
-                <th>Sommerzeit 36</th>
-                <th>Koordinaten</th>
+                <th data-i18n="thCountry">Country</th>
+                <th data-i18n="thWinterTz">Winter Time</th>
+                <th data-i18n="thSummerTz">Summer Time 36</th>
+                <th data-i18n="thCoords">Coordinates</th>
                 <th></th>
               </tr>
             </thead>
@@ -158,8 +165,8 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    Digitale Rekonstruktion historischer Luftverkehrsdaten (DLH, 1935–1937) zu Bildungs- und Forschungszwecken. Keine Verbindung zu heute tätigen Unternehmen.
+  <footer class="site-footer" data-i18n="footer">
+    Digital restoration of historic aviation timetable data (DLH, 1935–1937) for educational and research purposes. Not affiliated with any company operating today.
   </footer>
 </body>
 </html>

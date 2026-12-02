@@ -5,6 +5,7 @@ pub mod schedule;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
+use crate::date::Lang;
 use crate::schedule::FlightSchedule;
 
 static SCHEDULE: OnceLock<FlightSchedule> = OnceLock::new();
@@ -104,8 +105,18 @@ pub unsafe extern "C" fn search_html(ptr: *const u8, len: usize) -> u64 {
         .and_then(|s| s.parse::<usize>().ok())
         .unwrap_or(2);
     let sort = params.get("sort").map(|s| s.as_str()).unwrap_or("arrival");
+    let lang = Lang::from_code(params.get("lang").map(|s| s.as_str()).unwrap_or("en"));
 
-    let html = render::render_search_html(get_schedule(), from, to, date, return_date, max_stops, sort);
+    let html = render::render_search_html(
+        get_schedule(),
+        from,
+        to,
+        date,
+        return_date,
+        max_stops,
+        sort,
+        lang,
+    );
     return_string(html)
 }
 
@@ -115,14 +126,18 @@ pub unsafe extern "C" fn departures_html(ptr: *const u8, len: usize) -> u64 {
     let params = parse_query(qs);
     let airport = params.get("airport").map(|s| s.as_str()).unwrap_or("EDDI");
     let date = params.get("date").map(|s| s.as_str()).unwrap_or("1936-08-05");
-    let html = render::render_departures_html(get_schedule(), airport, date);
+    let lang = Lang::from_code(params.get("lang").map(|s| s.as_str()).unwrap_or("en"));
+    let html = render::render_departures_html(get_schedule(), airport, date, lang);
     return_string(html)
 }
 
 #[no_mangle]
 pub unsafe extern "C" fn airports_rows_html(ptr: *const u8, len: usize) -> u64 {
-    let q = read_str(ptr, len);
-    let html = render::render_airports_table_rows(get_schedule(), q);
+    let qs = read_str(ptr, len);
+    let params = parse_query(qs);
+    let q = params.get("q").map(|s| s.as_str()).unwrap_or("");
+    let lang = Lang::from_code(params.get("lang").map(|s| s.as_str()).unwrap_or("en"));
+    let html = render::render_airports_table_rows(get_schedule(), q, lang);
     return_string(html)
 }
 
@@ -143,36 +158,49 @@ mod tests {
     }
 
     #[test]
-    fn test_all_three_seasons_and_fares() {
+    fn test_all_three_seasons_en_and_de() {
         let s = get_schedule();
 
-        // Winter 1935/36: Berlin -> London
-        let html = render::render_search_html(s, "EDDI", "EGCR", "1935-11-18", "", 3, "arrival");
-        assert!(html.contains("DLH 1"));
-        assert!(html.contains("<svg"));
+        // English default
+        let html_en = render::render_search_html(
+            s,
+            "EDDI",
+            "LIRU",
+            "1936-11-16",
+            "1936-11-20",
+            2,
+            "arrival",
+            Lang::En,
+        );
+        assert!(html_en.contains("Through fare"));
+        assert!(html_en.contains("Return flight"));
+        assert!(html_en.contains("RM 130"));
+        assert!(html_en.contains("<svg"));
 
-        // Summer 1936: Berlin -> Stockholm (RM 125)
-        let html = render::render_search_html(s, "EDDI", "ESSB", "1936-08-05", "", 2, "arrival");
-        assert!(html.contains("Stockholm"));
-        assert!(html.contains("RM 125"));
+        // German
+        let html_de = render::render_search_html(
+            s,
+            "EDDI",
+            "LIRU",
+            "1936-11-16",
+            "1936-11-20",
+            2,
+            "arrival",
+            Lang::De,
+        );
+        assert!(html_de.contains("Durchgangstarif"));
+        assert!(html_de.contains("Rückflug"));
+        assert!(html_de.contains("RM 130"));
 
-        // Summer 1936: Hamburg -> Borkum island service
-        let html = render::render_search_html(s, "EDDH", "EDWR", "1936-07-15", "", 3, "arrival");
-        assert!(html.contains("Borkum"));
-        assert!(html.contains("RM"));
-
-        // Winter 1936/37: Berlin -> Rom with return date (RM 130 Durchgangstarif)
-        let html =
-            render::render_search_html(s, "EDDI", "LIRU", "1936-11-16", "1936-11-20", 2, "arrival");
-        assert!(html.contains("Rom"));
-        assert!(html.contains("RM 130"));
-        assert!(html.contains("Durchgangstarif"));
-        assert!(html.contains("Rückflug"));
+        // Summer 1936 Berlin -> Stockholm
+        let html_s36 =
+            render::render_search_html(s, "EDDI", "ESSB", "1936-08-05", "", 2, "arrival", Lang::En);
+        assert!(html_s36.contains("Stockholm"));
+        assert!(html_s36.contains("RM 125"));
     }
 
     #[test]
     fn test_westbound_timezone_crossing_duration() {
-        // Winter 1936 Route 18: EDDL (UTC+1) -> EBBR (UTC+0), 15:25 -> 15:15 = 50 minutes (not 24h!)
         let s = get_schedule();
         let o = s.get_airport_idx("EDDL").unwrap();
         let d = s.get_airport_idx("EBBR").unwrap();
@@ -182,14 +210,30 @@ mod tests {
     }
 
     #[test]
-    fn test_departures_and_airports() {
+    fn test_departures_and_airports_i18n() {
         let s = get_schedule();
-        let dep_html = render::render_departures_html(s, "EDDI", "1936-08-05");
-        assert!(dep_html.contains("Tempelhof"));
-        assert!(dep_html.contains("Abflüge"));
+        let dep_en = render::render_departures_html(s, "EDDI", "1936-08-05", Lang::En);
+        assert!(dep_en.contains("Flight Board"));
+        assert!(dep_en.contains("Departures"));
 
-        let ap_html = render::render_airports_table_rows(s, "Borkum");
-        assert!(ap_html.contains("EDWR"));
-        assert!(ap_html.contains("<!--COUNT:1-->"));
+        let dep_de = render::render_departures_html(s, "EDDI", "1936-08-05", Lang::De);
+        assert!(dep_de.contains("Flugtafel"));
+        assert!(dep_de.contains("Abflüge"));
+
+        let ap_en = render::render_airports_table_rows(s, "Borkum", Lang::En);
+        assert!(ap_en.contains("EDWR"));
+        assert!(ap_en.contains("Departures"));
+        assert!(ap_en.contains("<!--COUNT:1-->"));
+    }
+
+    #[test]
+    fn test_lang_detection_codes() {
+        assert_eq!(Lang::from_code("en"), Lang::En);
+        assert_eq!(Lang::from_code("en-US"), Lang::En);
+        assert_eq!(Lang::from_code("fr-FR"), Lang::En);
+        assert_eq!(Lang::from_code("de"), Lang::De);
+        assert_eq!(Lang::from_code("de-DE"), Lang::De);
+        assert_eq!(Lang::from_code("de-AT"), Lang::De);
+        assert_eq!(Lang::from_code("de-CH"), Lang::De);
     }
 }

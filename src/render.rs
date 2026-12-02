@@ -2,8 +2,8 @@ use std::collections::HashSet;
 use std::fmt::Write;
 
 use crate::date::{
-    days_to_unix, format_date, format_german_date, parse_date, season_label, unix_to_local_hhmm,
-    ymd_to_days,
+    days_to_unix, format_date, format_display_date, parse_date, season_label, unix_to_local_hhmm,
+    ymd_to_days, Lang,
 };
 use crate::schedule::{distance_km, Flight, FlightSchedule, Itinerary};
 
@@ -30,31 +30,16 @@ pub fn format_duration(mins: i64) -> String {
     }
 }
 
-pub fn format_rm(price: f64) -> String {
+pub fn format_rm(price: f64, lang: Lang) -> String {
     if (price - price.trunc()).abs() < 1e-9 {
         format!("RM {:.0}.–", price)
     } else {
-        format!("RM {:.2}", price).replace('.', ",")
-    }
-}
-
-pub fn format_int(n: usize) -> String {
-    let s = n.to_string();
-    if s.len() <= 3 {
-        return s;
-    }
-    let mut out = String::with_capacity(s.len() + s.len() / 3);
-    let rem = s.len() % 3;
-    if rem > 0 {
-        out.push_str(&s[..rem]);
-    }
-    for i in (rem..s.len()).step_by(3) {
-        if !out.is_empty() {
-            out.push('.');
+        let s = format!("RM {:.2}", price);
+        match lang {
+            Lang::De => s.replace('.', ","),
+            Lang::En => s,
         }
-        out.push_str(&s[i..i + 3]);
     }
-    out
 }
 
 pub fn render_airport_options(sched: &FlightSchedule, selected_icao: &str) -> String {
@@ -88,10 +73,10 @@ pub fn render_init_json(sched: &FlightSchedule) -> String {
     let opts_from = render_airport_options(sched, "EDDI");
     let opts_to = render_airport_options(sched, "EGCR");
     format!(
-        r#"{{"airportCount":{},"activeAirportCount":{},"flightCount":"{}","priceRuleCount":{},"earliestDate":"{}","latestDate":"{}","optionsFrom":"{}","optionsTo":"{}"}}"#,
+        r#"{{"airportCount":{},"activeAirportCount":{},"flightCount":{},"priceRuleCount":{},"earliestDate":"{}","latestDate":"{}","optionsFrom":"{}","optionsTo":"{}"}}"#,
         sched.stats.airport_count,
         sched.stats.active_airport_count,
-        format_int(sched.stats.flight_count),
+        sched.stats.flight_count,
         sched.stats.price_rule_count,
         sched.stats.earliest_date,
         sched.stats.latest_date,
@@ -123,18 +108,43 @@ pub fn render_search_html(
     return_date_str: &str,
     max_stops: usize,
     sort_by: &str,
+    lang: Lang,
 ) -> String {
     let Some(o_idx) = sched.get_airport_idx(from) else {
-        return r#"<div class="alert-error">Bitte wählen Sie gültige Abflug- und Zielflughäfen.</div>"#.to_string();
+        return format!(
+            r#"<div class="alert-error">{}</div>"#,
+            match lang {
+                Lang::De => "Bitte wählen Sie gültige Abflug- und Zielflughäfen.",
+                Lang::En => "Please select valid origin and destination airports.",
+            }
+        );
     };
     let Some(d_idx) = sched.get_airport_idx(to) else {
-        return r#"<div class="alert-error">Bitte wählen Sie gültige Abflug- und Zielflughäfen.</div>"#.to_string();
+        return format!(
+            r#"<div class="alert-error">{}</div>"#,
+            match lang {
+                Lang::De => "Bitte wählen Sie gültige Abflug- und Zielflughäfen.",
+                Lang::En => "Please select valid origin and destination airports.",
+            }
+        );
     };
     if o_idx == d_idx {
-        return r#"<div class="alert-error">Abflug- und Zielflughafen dürfen nicht identisch sein.</div>"#.to_string();
+        return format!(
+            r#"<div class="alert-error">{}</div>"#,
+            match lang {
+                Lang::De => "Abflug- und Zielflughafen dürfen nicht identisch sein.",
+                Lang::En => "Origin and destination airports cannot be the same.",
+            }
+        );
     }
     let Some(day) = parse_date(date_str) else {
-        return r#"<div class="alert-error">Ungültiges Datum. Bitte verwenden Sie das Format JJJJ-MM-TT.</div>"#.to_string();
+        return format!(
+            r#"<div class="alert-error">{}</div>"#,
+            match lang {
+                Lang::De => "Ungültiges Datum. Bitte verwenden Sie das Format JJJJ-MM-TT.",
+                Lang::En => "Invalid date. Please use YYYY-MM-DD format.",
+            }
+        );
     };
 
     let origin = &sched.airports[o_idx];
@@ -184,23 +194,23 @@ pub fn render_search_html(
     }
 
     let mut out = String::with_capacity(8192);
-    let verb = if outbound.len() == 1 {
-        "Verbindung"
-    } else {
-        "Verbindungen"
+    let count_label = match (lang, outbound.len()) {
+        (Lang::De, 1) => "1 Verbindung gefunden".to_string(),
+        (Lang::De, n) => format!("{} Verbindungen gefunden", n),
+        (Lang::En, 1) => "1 connection found".to_string(),
+        (Lang::En, n) => format!("{} connections found", n),
     };
 
     let _ = write!(
         out,
-        r#"<div class="results-header"><div><h2 class="results-title">{} ({}) → {} ({})</h2><div class="results-meta">{} · {} · {} {} gefunden</div></div><div class="day-nav">"#,
+        r#"<div class="results-header"><div><h2 class="results-title">{} ({}) → {} ({})</h2><div class="results-meta">{} · {} · {}</div></div><div class="day-nav">"#,
         escape_html(&origin.short_name()),
         escape_html(&origin.icao),
         escape_html(&dest.short_name()),
         escape_html(&dest.icao),
-        escape_html(&format_german_date(day)),
-        season_label(day),
-        outbound.len(),
-        verb,
+        escape_html(&format_display_date(day, lang)),
+        season_label(day, lang),
+        count_label,
     );
 
     if day - 1 >= sched.stats.earliest_days {
@@ -222,63 +232,108 @@ pub fn render_search_html(
     out.push_str("</div></div>");
 
     if let Some((disc, full)) = best_rt {
-        let _ = write!(
-            out,
-            r#"<div class="return-banner"><div><strong>Hin- &amp; Rückflug-Ermäßigung (20% auf den Rückflug):</strong> Günstigste Kombination ab <strong class="mono">{}</strong> (statt {} bei Einzelbuchung)</div><div class="mono" style="font-size:0.82rem;">Hin: {} · Rück: {}</div></div>"#,
-            format_rm(disc),
-            format_rm(full),
-            escape_html(date_str),
-            escape_html(return_date_str),
-        );
+        match lang {
+            Lang::De => {
+                let _ = write!(
+                    out,
+                    r#"<div class="return-banner"><div><strong>Hin- &amp; Rückflug-Ermäßigung (20% auf den Rückflug):</strong> Günstigste Kombination ab <strong class="mono">{}</strong> (statt {} bei Einzelbuchung)</div><div class="mono" style="font-size:0.82rem;">Hin: {} · Rück: {}</div></div>"#,
+                    format_rm(disc, lang),
+                    format_rm(full, lang),
+                    escape_html(date_str),
+                    escape_html(return_date_str),
+                );
+            }
+            Lang::En => {
+                let _ = write!(
+                    out,
+                    r#"<div class="return-banner"><div><strong>Round-Trip Discount (20% off return leg):</strong> Lowest combination from <strong class="mono">{}</strong> (instead of {} booked separately)</div><div class="mono" style="font-size:0.82rem;">Out: {} · Return: {}</div></div>"#,
+                    format_rm(disc, lang),
+                    format_rm(full, lang),
+                    escape_html(date_str),
+                    escape_html(return_date_str),
+                );
+            }
+        }
     }
 
     if outbound.is_empty() {
-        let _ = write!(
-            out,
-            r#"<div class="card empty-state"><h3>Keine Verbindung am {}</h3><p>Für diese Strecke sind am gewählten Tag mit maximal {} Umstieg(en) keine Flüge im Flugplan verzeichnet (z. B. Sonn- oder Saisonpause).</p>"#,
-            escape_html(&format_german_date(day)),
-            max_stops
-        );
-        if let Some(nd) = nearest_date {
-            let _ = write!(
-                out,
-                r#"<button type="button" class="btn-primary" style="margin-top:0.6rem;" onclick="setDate('{}')">Nächster Flugtag: {} anzeigen</button>"#,
-                nd, nd
-            );
+        match lang {
+            Lang::De => {
+                let _ = write!(
+                    out,
+                    r#"<div class="card empty-state"><h3>Keine Verbindung am {}</h3><p>Für diese Strecke sind am gewählten Tag mit maximal {} Umstieg(en) keine Flüge im Flugplan verzeichnet (z. B. Sonn- oder Saisonpause).</p>"#,
+                    escape_html(&format_display_date(day, lang)),
+                    max_stops
+                );
+                if let Some(nd) = nearest_date {
+                    let _ = write!(
+                        out,
+                        r#"<button type="button" class="btn-primary" style="margin-top:0.6rem;" onclick="setDate('{}')">Nächster Flugtag: {} anzeigen</button>"#,
+                        nd, nd
+                    );
+                }
+            }
+            Lang::En => {
+                let _ = write!(
+                    out,
+                    r#"<div class="card empty-state"><h3>No connections on {}</h3><p>No flights are scheduled for this route on the selected date with at most {} stop(s) (e.g. Sunday or seasonal break).</p>"#,
+                    escape_html(&format_display_date(day, lang)),
+                    max_stops
+                );
+                if let Some(nd) = nearest_date {
+                    let _ = write!(
+                        out,
+                        r#"<button type="button" class="btn-primary" style="margin-top:0.6rem;" onclick="setDate('{}')">Show next operating day: {}</button>"#,
+                        nd, nd
+                    );
+                }
+            }
         }
         out.push_str("</div>");
     } else {
         for it in &outbound {
-            render_itinerary_card(&mut out, sched, it);
+            render_itinerary_card(&mut out, sched, it, lang);
         }
     }
 
     if let Some(rd) = return_day {
-        let rverb = if return_itins.len() == 1 {
-            "Verbindung"
-        } else {
-            "Verbindungen"
+        let (ret_prefix, rcount_label) = match (lang, return_itins.len()) {
+            (Lang::De, 1) => ("Rückflug", "1 Verbindung gefunden".to_string()),
+            (Lang::De, n) => ("Rückflug", format!("{} Verbindungen gefunden", n)),
+            (Lang::En, 1) => ("Return flight", "1 connection found".to_string()),
+            (Lang::En, n) => ("Return flight", format!("{} connections found", n)),
         };
         let _ = write!(
             out,
-            r#"<div class="results-header" style="margin-top: 2rem; padding-top: 1.25rem; border-top: 2px solid var(--border);"><div><h2 class="results-title">Rückflug: {} ({}) → {} ({})</h2><div class="results-meta">{} · {} {} gefunden</div></div></div>"#,
+            r#"<div class="results-header" style="margin-top: 2rem; padding-top: 1.25rem; border-top: 2px solid var(--border);"><div><h2 class="results-title">{}: {} ({}) → {} ({})</h2><div class="results-meta">{} · {}</div></div></div>"#,
+            ret_prefix,
             escape_html(&dest.short_name()),
             escape_html(&dest.icao),
             escape_html(&origin.short_name()),
             escape_html(&origin.icao),
-            escape_html(&format_german_date(rd)),
-            return_itins.len(),
-            rverb,
+            escape_html(&format_display_date(rd, lang)),
+            rcount_label,
         );
         if return_itins.is_empty() {
-            let _ = write!(
-                out,
-                r#"<div class="card empty-state"><h3>Keine Rückflug-Verbindung am {}</h3><p>Versuchen Sie ein benachbartes Datum oder erlauben Sie mehr Umstiege.</p></div>"#,
-                escape_html(&format_german_date(rd))
-            );
+            match lang {
+                Lang::De => {
+                    let _ = write!(
+                        out,
+                        r#"<div class="card empty-state"><h3>Keine Rückflug-Verbindung am {}</h3><p>Versuchen Sie ein benachbartes Datum oder erlauben Sie mehr Umstiege.</p></div>"#,
+                        escape_html(&format_display_date(rd, lang))
+                    );
+                }
+                Lang::En => {
+                    let _ = write!(
+                        out,
+                        r#"<div class="card empty-state"><h3>No return connections on {}</h3><p>Try an adjacent date or allow more stops.</p></div>"#,
+                        escape_html(&format_display_date(rd, lang))
+                    );
+                }
+            }
         } else {
             for it in &return_itins {
-                render_itinerary_card(&mut out, sched, it);
+                render_itinerary_card(&mut out, sched, it, lang);
             }
         }
     }
@@ -286,7 +341,7 @@ pub fn render_search_html(
     out
 }
 
-fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerary) {
+fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerary, lang: Lang) {
     let first = &it.flights[0];
     let last = it.flights.last().unwrap();
     let origin = &sched.airports[first.origin_idx];
@@ -313,7 +368,10 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
     }
 
     let next_day_badge = if it.next_day_arrival {
-        r#"<span class="next-day-badge">+1T</span>"#
+        match lang {
+            Lang::De => r#"<span class="next-day-badge">+1T</span>"#,
+            Lang::En => r#"<span class="next-day-badge">+1d</span>"#,
+        }
     } else {
         ""
     };
@@ -342,16 +400,24 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
     }
     out.push_str(r#"<span class="track-dot"></span></div><div class="stops-label">"#);
 
-    match it.stops {
-        0 => out.push_str(r#"<span class="badge-direct">Direktflug</span>"#),
-        1 => {
+    match (lang, it.stops) {
+        (Lang::De, 0) => out.push_str(r#"<span class="badge-direct">Direktflug</span>"#),
+        (Lang::En, 0) => out.push_str(r#"<span class="badge-direct">Direct flight</span>"#),
+        (Lang::De, 1) => {
             let _ = write!(
                 out,
                 r#"<span class="badge-stops">1 Umstieg ({})</span>"#,
                 escape_html(&stop_names.join(", "))
             );
         }
-        n => {
+        (Lang::En, 1) => {
+            let _ = write!(
+                out,
+                r#"<span class="badge-stops">1 stop ({})</span>"#,
+                escape_html(&stop_names.join(", "))
+            );
+        }
+        (Lang::De, n) => {
             let _ = write!(
                 out,
                 r#"<span class="badge-stops">{} Umstiege ({})</span>"#,
@@ -359,9 +425,21 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
                 escape_html(&stop_names.join(", "))
             );
         }
+        (Lang::En, n) => {
+            let _ = write!(
+                out,
+                r#"<span class="badge-stops">{} stops ({})</span>"#,
+                n,
+                escape_html(&stop_names.join(", "))
+            );
+        }
     }
     for c in &codes {
-        let _ = write!(out, r#"<span class="flight-badge mono">{}</span>"#, escape_html(c));
+        let _ = write!(
+            out,
+            r#"<span class="flight-badge mono">{}</span>"#,
+            escape_html(c)
+        );
     }
 
     let _ = write!(
@@ -375,40 +453,78 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
     );
 
     if it.fare.complete {
+        let rt_label = match lang {
+            Lang::De => "Hin &amp; Zurück",
+            Lang::En => "Round trip",
+        };
         let _ = write!(
             out,
-            r#"<div class="price-main mono">{}</div><div class="price-sub mono">Hin &amp; Zurück: {}</div>"#,
-            format_rm(it.fare.total_price),
-            format_rm(it.fare.return_price),
+            r#"<div class="price-main mono">{}</div><div class="price-sub mono">{}: {}</div>"#,
+            format_rm(it.fare.total_price, lang),
+            rt_label,
+            format_rm(it.fare.return_price, lang),
         );
         if it.fare.is_through_fare {
-            out.push_str(r#"<span class="price-tag">Durchgangstarif</span>"#);
+            let tag = match lang {
+                Lang::De => "Durchgangstarif",
+                Lang::En => "Through fare",
+            };
+            let _ = write!(out, r#"<span class="price-tag">{}</span>"#, tag);
         } else if it.fare.min_fare_applied {
-            out.push_str(r#"<span class="price-tag">Mindesttarif 12 RM</span>"#);
+            let tag = match lang {
+                Lang::De => "Mindesttarif 12 RM",
+                Lang::En => "Min. fare 12 RM",
+            };
+            let _ = write!(out, r#"<span class="price-tag">{}</span>"#, tag);
         } else if it.stops > 0 {
-            out.push_str(r#"<span class="price-tag">Summe Teilstrecken</span>"#);
+            let tag = match lang {
+                Lang::De => "Summe Teilstrecken",
+                Lang::En => "Sum of segments",
+            };
+            let _ = write!(out, r#"<span class="price-tag">{}</span>"#, tag);
         }
     } else if it.fare.total_price > 0.0 {
+        let (from_lbl, excl_lbl) = match lang {
+            Lang::De => ("ab", "zzgl. Auslands-Teilstrecke"),
+            Lang::En => ("from", "excl. foreign segment"),
+        };
         let _ = write!(
             out,
-            r#"<div class="price-main mono">ab {}*</div><div class="price-sub">zzgl. Auslands-Teilstrecke</div>"#,
-            format_rm(it.fare.total_price)
+            r#"<div class="price-main mono">{} {}*</div><div class="price-sub">{}</div>"#,
+            from_lbl,
+            format_rm(it.fare.total_price, lang),
+            excl_lbl
         );
     } else {
-        out.push_str(r#"<div class="price-main mono" style="font-size:1rem; color:var(--muted);">Auslandstarif</div><div class="price-sub">Kein RM-Tarif verzeichnet</div>"#);
+        let (title, sub) = match lang {
+            Lang::De => ("Auslandstarif", "Kein RM-Tarif verzeichnet"),
+            Lang::En => ("Foreign fare", "No RM fare published"),
+        };
+        let _ = write!(
+            out,
+            r#"<div class="price-main mono" style="font-size:1rem; color:var(--muted);">{}</div><div class="price-sub">{}</div>"#,
+            title, sub
+        );
     }
 
-    let leg_word = if it.flights.len() == 1 {
-        "Abschnitt"
-    } else {
-        "Abschnitte"
+    let (details_title, leg_word) = match (lang, it.flights.len()) {
+        (Lang::De, 1) => ("Flugverlauf, Umstiege &amp; Streckenkarte anzeigen", "Abschnitt"),
+        (Lang::De, _) => ("Flugverlauf, Umstiege &amp; Streckenkarte anzeigen", "Abschnitte"),
+        (Lang::En, 1) => ("Show flight legs, layovers &amp; route map", "leg"),
+        (Lang::En, _) => ("Show flight legs, layovers &amp; route map", "legs"),
     };
     let _ = write!(
         out,
-        r#"</div></div></div><details class="itin-details"><summary><span>Flugverlauf, Umstiege &amp; Streckenkarte anzeigen</span><span class="mono" style="font-size:0.75rem;">{} {} ▾</span></summary><div class="details-body"><div class="leg-list">"#,
+        r#"</div></div></div><details class="itin-details"><summary><span>{}</span><span class="mono" style="font-size:0.75rem;">{} {} ▾</span></summary><div class="details-body"><div class="leg-list">"#,
+        details_title,
         it.flights.len(),
         leg_word
     );
+
+    let (flight_time_lbl, conn_fare_lbl, local_curr_lbl, layover_lbl) = match lang {
+        Lang::De => ("Flugzeit", "Anschlusspreis", "Lokalwährung", "Aufenthalt in"),
+        Lang::En => ("Flight time", "Connecting fare", "Local currency", "Layover in"),
+    };
 
     for (i, f) in it.flights.iter().enumerate() {
         let fo = &sched.airports[f.origin_idx];
@@ -418,7 +534,7 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
         let f_dist = distance_km(fo, fd).round();
         let _ = write!(
             out,
-            r#"<div class="leg-row"><div><div><span class="flight-badge mono">{}</span><span class="leg-times mono" style="margin-left:0.4rem;">{} → {}</span></div><div class="leg-route" style="margin-top:0.2rem;"><strong>{}</strong> ({}) → <strong>{}</strong> ({})</div><div class="leg-meta mono">Flugzeit {} · {:.0} km · {} → {}</div></div><div class="mono" style="text-align:right; font-size:0.84rem;">"#,
+            r#"<div class="leg-row"><div><div><span class="flight-badge mono">{}</span><span class="leg-times mono" style="margin-left:0.4rem;">{} → {}</span></div><div class="leg-route" style="margin-top:0.2rem;"><strong>{}</strong> ({}) → <strong>{}</strong> ({})</div><div class="leg-meta mono">{} {} · {:.0} km · {} → {}</div></div><div class="mono" style="text-align:right; font-size:0.84rem;">"#,
             escape_html(&f.display_code()),
             f_dep,
             f_arr,
@@ -426,6 +542,7 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
             escape_html(&fo.icao),
             escape_html(&fd.display_name()),
             escape_html(&fd.icao),
+            flight_time_lbl,
             format_duration(f.duration_minutes()),
             f_dist,
             fo.format_utc_offset(f.dep_utc),
@@ -436,13 +553,21 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
                 let _ = write!(
                     out,
                     r#"<strong style="color:var(--crimson);">{}</strong>"#,
-                    format_rm(lp.price)
+                    format_rm(lp.price, lang)
                 );
                 if lp.is_connecting {
-                    out.push_str(r#"<div style="font-size:0.7rem; color:var(--muted);">Anschlusspreis</div>"#);
+                    let _ = write!(
+                        out,
+                        r#"<div style="font-size:0.7rem; color:var(--muted);">{}</div>"#,
+                        conn_fare_lbl
+                    );
                 }
             } else {
-                out.push_str(r#"<span style="color:var(--muted); font-size:0.75rem;">Lokalwährung</span>"#);
+                let _ = write!(
+                    out,
+                    r#"<span style="color:var(--muted); font-size:0.75rem;">{}</span>"#,
+                    local_curr_lbl
+                );
             }
         }
         out.push_str("</div></div>");
@@ -450,22 +575,27 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
         if let Some(lay) = it.layovers.get(i) {
             let _ = write!(
                 out,
-                r#"<div class="layover-row mono">⏱ Aufenthalt in <strong>{}</strong>: {}</div>"#,
+                r#"<div class="layover-row mono">⏱ {} <strong>{}</strong>: {}</div>"#,
+                layover_lbl,
                 escape_html(&sched.airports[lay.airport_idx].short_name()),
                 format_duration(lay.duration_minutes)
             );
         }
     }
 
-    let svg = render_route_svg(sched, &it.flights);
+    let svg = render_route_svg(sched, &it.flights, lang);
+    let map_caption = match lang {
+        Lang::De => format!("Streckenverlauf (Luftlinie {:.0} km)", it.total_distance_km),
+        Lang::En => format!("Route map (great-circle {:.0} km)", it.total_distance_km),
+    };
     let _ = write!(
         out,
-        r#"</div><div class="map-box">{}<div class="map-caption">Streckenverlauf (Luftlinie {:.0} km)</div></div></div></details></article>"#,
-        svg, it.total_distance_km
+        r#"</div><div class="map-box">{}<div class="map-caption">{}</div></div></div></details></article>"#,
+        svg, map_caption
     );
 }
 
-fn render_route_svg(sched: &FlightSchedule, flights: &[Flight]) -> String {
+fn render_route_svg(sched: &FlightSchedule, flights: &[Flight], lang: Lang) -> String {
     if flights.is_empty() {
         return String::new();
     }
@@ -508,8 +638,17 @@ fn render_route_svg(sched: &FlightSchedule, flights: &[Flight]) -> String {
         (x, y)
     };
 
+    let aria = match lang {
+        Lang::De => "Streckenkarte",
+        Lang::En => "Route map",
+    };
+
     let mut b = String::with_capacity(1024);
-    b.push_str(r##"<svg viewBox="0 0 270 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Streckenkarte"><rect width="270" height="170" rx="4" fill="#ebe2ce"/>"##);
+    let _ = write!(
+        b,
+        r##"<svg viewBox="0 0 270 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{}"><rect width="270" height="170" rx="4" fill="#ebe2ce"/>"##,
+        aria
+    );
     for g in [45.0, 90.0, 135.0, 180.0, 225.0] {
         let _ = write!(
             b,
@@ -569,7 +708,12 @@ fn render_route_svg(sched: &FlightSchedule, flights: &[Flight]) -> String {
     b
 }
 
-pub fn render_departures_html(sched: &FlightSchedule, icao: &str, date_str: &str) -> String {
+pub fn render_departures_html(
+    sched: &FlightSchedule,
+    icao: &str,
+    date_str: &str,
+    lang: Lang,
+) -> String {
     let ai = sched
         .get_airport_idx(icao)
         .or_else(|| sched.get_airport_idx("EDDI"))
@@ -581,37 +725,114 @@ pub fn render_departures_html(sched: &FlightSchedule, icao: &str, date_str: &str
     let arrs = sched.arrivals_on_date(ai, day);
     let local_tz = airport.format_utc_offset(days_to_unix(day) + 43200);
 
+    let (
+        lbl_airport,
+        lbl_date,
+        lbl_refresh,
+        lbl_board,
+        lbl_local_time,
+        lbl_deps,
+        lbl_arrs,
+        lbl_no_deps,
+        lbl_no_arrs,
+        th_dep,
+        th_route,
+        th_dest,
+        th_arr_local,
+        th_dur,
+        th_dist,
+        btn_search,
+        th_arr,
+        th_origin,
+        th_dep_local,
+    ) = match lang {
+        Lang::De => (
+            "Flughafen",
+            "Datum",
+            "Aktualisieren",
+            "Flugtafel",
+            "Ortszeit",
+            "Abflüge",
+            "Ankünfte",
+            "Keine planmäßigen Abflüge an diesem Tag.",
+            "Keine planmäßigen Ankünfte an diesem Tag.",
+            "Abflug",
+            "Strecke",
+            "Ziel",
+            "Ankunft (Ortszeit)",
+            "Dauer",
+            "Entfernung",
+            "Verbindung",
+            "Ankunft",
+            "Herkunft",
+            "Abflug (Ortszeit)",
+        ),
+        Lang::En => (
+            "Airport",
+            "Date",
+            "Refresh",
+            "Flight Board",
+            "Local time",
+            "Departures",
+            "Arrivals",
+            "No scheduled departures on this date.",
+            "No scheduled arrivals on this date.",
+            "Departure",
+            "Route",
+            "Destination",
+            "Arrival (local)",
+            "Duration",
+            "Distance",
+            "Search",
+            "Arrival",
+            "Origin",
+            "Departure (local)",
+        ),
+    };
+
     let mut out = String::with_capacity(8192);
     let _ = write!(
         out,
-        r#"<div class="card"><form onsubmit="event.preventDefault(); loadDepartures();" style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:end;"><div class="field" style="flex:1; min-width:220px;"><label for="dep-airport">Flughafen</label><select name="airport" id="dep-airport" onchange="loadDepartures()">{}</select></div><div class="field" style="width:180px;"><label for="dep-date">Datum</label><input type="date" name="date" id="dep-date" value="{}" min="{}" max="{}" onchange="loadDepartures()"></div><button type="submit" class="btn-primary">Aktualisieren</button></form></div>"#,
+        r#"<div class="card"><form onsubmit="event.preventDefault(); loadDepartures();" style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:end;"><div class="field" style="flex:1; min-width:220px;"><label for="dep-airport">{}</label><select name="airport" id="dep-airport" onchange="loadDepartures()">{}</select></div><div class="field" style="width:180px;"><label for="dep-date">{}</label><input type="date" name="date" id="dep-date" value="{}" min="{}" max="{}" onchange="loadDepartures()"></div><button type="submit" class="btn-primary">{}</button></form></div>"#,
+        lbl_airport,
         render_airport_options(sched, &airport.icao),
+        lbl_date,
         clean_date,
         sched.stats.earliest_date,
         sched.stats.latest_date,
+        lbl_refresh,
     );
 
     let _ = write!(
         out,
-        r#"<div class="results-header"><div><h2 class="results-title">Flugtafel: {} ({})</h2><div class="results-meta">{} · Ortszeit <span class="mono">{}</span> · {} Abflüge, {} Ankünfte</div></div></div>"#,
+        r#"<div class="results-header"><div><h2 class="results-title">{}: {} ({})</h2><div class="results-meta">{} · {} <span class="mono">{}</span> · {} {}, {} {}</div></div></div>"#,
+        lbl_board,
         escape_html(&airport.display_name()),
         escape_html(&airport.icao),
-        escape_html(&format_german_date(day)),
+        escape_html(&format_display_date(day, lang)),
+        lbl_local_time,
         local_tz,
         deps.len(),
+        lbl_deps,
         arrs.len(),
+        lbl_arrs,
     );
 
     // Departures table
     let _ = write!(
         out,
-        r#"<div class="card"><h3 style="margin-top:0; color:var(--navy);">Abflüge ({})</h3>"#,
+        r#"<div class="card"><h3 style="margin-top:0; color:var(--navy);">{} ({})</h3>"#,
+        lbl_deps,
         deps.len()
     );
     if deps.is_empty() {
-        out.push_str(r#"<p style="color:var(--muted);">Keine planmäßigen Abflüge an diesem Tag.</p>"#);
+        let _ = write!(out, r#"<p style="color:var(--muted);">{}</p>"#, lbl_no_deps);
     } else {
-        out.push_str(r#"<div class="table-wrap"><table class="timetable"><thead><tr><th>Abflug</th><th>Strecke</th><th>Ziel</th><th>Ankunft (Ortszeit)</th><th>Dauer</th><th>Entfernung</th><th></th></tr></thead><tbody>"#);
+        let _ = write!(
+            out,
+            r#"<div class="table-wrap"><table class="timetable"><thead><tr><th>{}</th><th>{}</th><th>{}</th><th>{}</th><th>{}</th><th>{}</th><th></th></tr></thead><tbody>"#,
+            th_dep, th_route, th_dest, th_arr_local, th_dur, th_dist
+        );
         for f in &deps {
             let fo = &sched.airports[f.origin_idx];
             let fd = &sched.airports[f.dest_idx];
@@ -619,7 +840,7 @@ pub fn render_departures_html(sched: &FlightSchedule, icao: &str, date_str: &str
             let arr_t = unix_to_local_hhmm(f.arr_utc, fd.utc_offset(f.arr_utc));
             let _ = write!(
                 out,
-                r#"<tr><td class="mono"><strong>{}</strong></td><td><span class="flight-badge mono">{}</span></td><td><strong>{}</strong> <span class="mono" style="color:var(--muted);">{}</span></td><td class="mono">{}</td><td class="mono">{}</td><td class="mono">{:.0} km</td><td><button type="button" class="pill-btn" onclick="quickSearch('{}','{}','{}')">Verbindung</button></td></tr>"#,
+                r#"<tr><td class="mono"><strong>{}</strong></td><td><span class="flight-badge mono">{}</span></td><td><strong>{}</strong> <span class="mono" style="color:var(--muted);">{}</span></td><td class="mono">{}</td><td class="mono">{}</td><td class="mono">{:.0} km</td><td><button type="button" class="pill-btn" onclick="quickSearch('{}','{}','{}')">{}</button></td></tr>"#,
                 dep_t,
                 escape_html(&f.display_code()),
                 escape_html(&fd.short_name()),
@@ -630,6 +851,7 @@ pub fn render_departures_html(sched: &FlightSchedule, icao: &str, date_str: &str
                 escape_html(&fo.icao),
                 escape_html(&fd.icao),
                 clean_date,
+                btn_search,
             );
         }
         out.push_str("</tbody></table></div>");
@@ -639,13 +861,18 @@ pub fn render_departures_html(sched: &FlightSchedule, icao: &str, date_str: &str
     // Arrivals table
     let _ = write!(
         out,
-        r#"<div class="card"><h3 style="margin-top:0; color:var(--navy);">Ankünfte ({})</h3>"#,
+        r#"<div class="card"><h3 style="margin-top:0; color:var(--navy);">{} ({})</h3>"#,
+        lbl_arrs,
         arrs.len()
     );
     if arrs.is_empty() {
-        out.push_str(r#"<p style="color:var(--muted);">Keine planmäßigen Ankünfte an diesem Tag.</p>"#);
+        let _ = write!(out, r#"<p style="color:var(--muted);">{}</p>"#, lbl_no_arrs);
     } else {
-        out.push_str(r#"<div class="table-wrap"><table class="timetable"><thead><tr><th>Ankunft</th><th>Strecke</th><th>Herkunft</th><th>Abflug (Ortszeit)</th><th>Dauer</th><th>Entfernung</th></tr></thead><tbody>"#);
+        let _ = write!(
+            out,
+            r#"<div class="table-wrap"><table class="timetable"><thead><tr><th>{}</th><th>{}</th><th>{}</th><th>{}</th><th>{}</th><th>{}</th></tr></thead><tbody>"#,
+            th_arr, th_route, th_origin, th_dep_local, th_dur, th_dist
+        );
         for f in &arrs {
             let fo = &sched.airports[f.origin_idx];
             let fd = &sched.airports[f.dest_idx];
@@ -669,10 +896,14 @@ pub fn render_departures_html(sched: &FlightSchedule, icao: &str, date_str: &str
     out
 }
 
-pub fn render_airports_table_rows(sched: &FlightSchedule, query: &str) -> String {
+pub fn render_airports_table_rows(sched: &FlightSchedule, query: &str, lang: Lang) -> String {
     let q_lower = query.trim().to_lowercase();
     let winter_probe = days_to_unix(ymd_to_days(1936, 11, 16)) + 43200;
     let summer_probe = days_to_unix(ymd_to_days(1936, 8, 5)) + 43200;
+    let btn_board = match lang {
+        Lang::De => "Abflugtafel",
+        Lang::En => "Departures",
+    };
 
     let mut rows = String::with_capacity(8192);
     let mut count = 0usize;
@@ -713,7 +944,7 @@ pub fn render_airports_table_rows(sched: &FlightSchedule, query: &str) -> String
         };
         let _ = write!(
             rows,
-            r#"<tr><td><strong>{}</strong>{}</td><td>{}</td><td class="mono"><strong>{}</strong>{}</td><td class="mono" style="text-transform:uppercase;">{}</td><td class="mono">{}</td><td class="mono">{}</td><td class="mono" style="font-size:0.78rem; color:var(--muted);">{:.3}, {:.3}</td><td><button type="button" class="pill-btn" onclick="openDepartures('{}','1936-08-05')">Abflugtafel</button></td></tr>"#,
+            r#"<tr><td><strong>{}</strong>{}</td><td>{}</td><td class="mono"><strong>{}</strong>{}</td><td class="mono" style="text-transform:uppercase;">{}</td><td class="mono">{}</td><td class="mono">{}</td><td class="mono" style="font-size:0.78rem; color:var(--muted);">{:.3}, {:.3}</td><td><button type="button" class="pill-btn" onclick="openDepartures('{}','1936-08-05')">{}</button></td></tr>"#,
             escape_html(&a.name),
             alt,
             ap_name,
@@ -725,6 +956,7 @@ pub fn render_airports_table_rows(sched: &FlightSchedule, query: &str) -> String
             a.lat,
             a.lon,
             escape_html(&a.icao),
+            btn_board,
         );
     }
 
