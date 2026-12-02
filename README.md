@@ -54,6 +54,12 @@ Push to `main` to automatically test, build, and deploy `site/` to GitHub Pages 
 - [Winter Flightplan 1936-1937](https://www.timetableimages.com/ttimages/dlh3610.htm)
 - [Hindenburg Flight Schedule 1936–1937](https://www.airships.net/hindenburg/flight-schedule/)
 
+## License
+
+- **Source Code** (`src/`, `site/`, `.github/`): Licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see [LICENSE](LICENSE). You are free to use, study, share, and modify the software for educational or other purposes, provided derivative works remain open source under GPL-3.0 and preserve attribution and notices.
+- **Curated Historical Data** (`data/`): Licensed under **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** — free for educational, historical, and non-commercial reuse with attribution; commercial use is not permitted.
+- **Archival Scans** (`raw-sources/`): Historical timetable scans from third-party archives (see Sources) included for historical verification and reference only.
+
 ## Disclaimer
 
 This is digital restoration of historic aviation information without any political affiliation. The data and this application are for educational and historic research purposes. This project is not affiliated with any company that operates today.
