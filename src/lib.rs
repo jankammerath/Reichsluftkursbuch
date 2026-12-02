@@ -103,8 +103,8 @@ pub unsafe extern "C" fn search_html(ptr: *const u8, len: usize) -> u64 {
     let max_stops = params
         .get("maxStops")
         .and_then(|s| s.parse::<usize>().ok())
-        .unwrap_or(2);
-    let sort = params.get("sort").map(|s| s.as_str()).unwrap_or("arrival");
+        .unwrap_or(9);
+    let sort = params.get("sort").map(|s| s.as_str()).unwrap_or("duration");
     let lang = Lang::from_code(params.get("lang").map(|s| s.as_str()).unwrap_or("en"));
 
     let html = render::render_search_html(
