@@ -261,7 +261,7 @@ pub fn render_search_html(
             Lang::De => {
                 let _ = write!(
                     out,
-                    r#"<div class="card empty-state"><h3>Keine Verbindung am {}</h3><p>Für diese Strecke sind am gewählten Tag mit maximal {} Umstieg(en) keine Flüge im Flugplan verzeichnet (z. B. Sonn- oder Saisonpause).</p>"#,
+                    r#"<div class="card empty-state"><h3>Keine Verbindung am {}</h3><p>Für diese Strecke sind am gewählten Tag mit maximal {} Stopp(s) keine Flüge im Flugplan verzeichnet (z. B. Sonn- oder Saisonpause).</p>"#,
                     escape_html(&format_display_date(day, lang)),
                     max_stops
                 );
@@ -319,7 +319,7 @@ pub fn render_search_html(
                 Lang::De => {
                     let _ = write!(
                         out,
-                        r#"<div class="card empty-state"><h3>Keine Rückflug-Verbindung am {}</h3><p>Versuchen Sie ein benachbartes Datum oder erlauben Sie mehr Umstiege.</p></div>"#,
+                        r#"<div class="card empty-state"><h3>Keine Rückflug-Verbindung am {}</h3><p>Versuchen Sie ein benachbartes Datum oder erlauben Sie mehr Stopps.</p></div>"#,
                         escape_html(&format_display_date(rd, lang))
                     );
                 }
@@ -410,7 +410,7 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
         (Lang::De, 1) => {
             let _ = write!(
                 out,
-                r#"<span class="badge-stops">1 Umstieg ({})</span>"#,
+                r#"<span class="badge-stops">1 Stopp ({})</span>"#,
                 escape_html(&stop_names.join(", "))
             );
         }
@@ -424,7 +424,7 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
         (Lang::De, n) => {
             let _ = write!(
                 out,
-                r#"<span class="badge-stops">{} Umstiege ({})</span>"#,
+                r#"<span class="badge-stops">{} Stopps ({})</span>"#,
                 n,
                 escape_html(&stop_names.join(", "))
             );
@@ -514,8 +514,8 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
     }
 
     let (details_title, leg_word) = match (lang, it.flights.len()) {
-        (Lang::De, 1) => ("Flugverlauf, Umstiege &amp; Streckenkarte anzeigen", "Abschnitt"),
-        (Lang::De, _) => ("Flugverlauf, Umstiege &amp; Streckenkarte anzeigen", "Abschnitte"),
+        (Lang::De, 1) => ("Flugverlauf, Stopps &amp; Streckenkarte anzeigen", "Abschnitt"),
+        (Lang::De, _) => ("Flugverlauf, Stopps &amp; Streckenkarte anzeigen", "Abschnitte"),
         (Lang::En, 1) => ("Show flight legs, layovers &amp; route map", "leg"),
         (Lang::En, _) => ("Show flight legs, layovers &amp; route map", "legs"),
     };
