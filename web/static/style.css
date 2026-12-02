@@ -61,22 +61,6 @@ body {
   gap: 0.85rem;
 }
 
-.brand-emblem {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--gold);
-  color: var(--navy);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 1.25rem;
-  letter-spacing: -0.5px;
-  flex-shrink: 0;
-  box-shadow: inset 0 0 0 2px var(--navy);
-}
-
 .brand h1 {
   margin: 0;
   font-size: 1.45rem;
