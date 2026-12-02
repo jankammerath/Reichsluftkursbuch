@@ -45,6 +45,15 @@
         "country": "de"
     },
     {
+        "name": "Borkum",
+        "airportName": "Borkum",
+        "lat": 53.595556,
+        "lon": 6.709167,
+        "icao": "EDWR",
+        "iata": "BMK",
+        "country": "de"
+    },
+    {
         "name": "Bremen",
         "airportName": "Neuenland",
         "lat": 53.0475,
@@ -136,7 +145,9 @@
     },
     {
         "name": "Essen",
-        "altNames": ["Mülheim"],
+        "altNames": [
+            "Mülheim"
+        ],
         "airportName": "Ruhr",
         "lat": 51.366667,
         "lon": 6.933333,
@@ -199,14 +210,13 @@
         "country": "de"
     },
     {
-        "name": "Leipzig",
-        "altNames": ["Halle"],
-        "airportName": "Schkeuditz",
-        "lat": 51.423611,
-        "lon": 12.236111,
-        "icao": "EDDP",
-        "iata": "LEJ",
-        "country": "de"
+        "name": "Gotenburg",
+        "airportName": "Torslanda",
+        "lat": 57.709722,
+        "lon": 11.781111,
+        "icao": "ESGB",
+        "iata": "GOT",
+        "country": "se"
     },
     {
         "name": "Hamburg",
@@ -227,8 +237,19 @@
         "country": "de"
     },
     {
+        "name": "Hirschberg",
+        "airportName": "Hartau",
+        "lat": 50.898889,
+        "lon": 15.785833,
+        "icao": "EPJG",
+        "iata": "",
+        "country": "de"
+    },
+    {
         "name": "Karlsruhe",
-        "altNames": ["Baden-Baden"],
+        "altNames": [
+            "Baden-Baden"
+        ],
         "airportName": "",
         "lat": 48.779167,
         "lon": 8.080556,
@@ -282,6 +303,27 @@
         "country": "lt"
     },
     {
+        "name": "Langeoog",
+        "airportName": "Langeoog",
+        "lat": 53.743056,
+        "lon": 7.493056,
+        "icao": "EDWL",
+        "iata": "LGO",
+        "country": "de"
+    },
+    {
+        "name": "Leipzig",
+        "altNames": [
+            "Halle"
+        ],
+        "airportName": "Schkeuditz",
+        "lat": 51.423611,
+        "lon": 12.236111,
+        "icao": "EDDP",
+        "iata": "LEJ",
+        "country": "de"
+    },
+    {
         "name": "Leningrad",
         "airportName": "Schossejnaja",
         "lat": 59.939833,
@@ -309,6 +351,15 @@
         "country": "es"
     },
     {
+        "name": "Magdeburg",
+        "airportName": "Magdeburg-Süd",
+        "lat": 52.073611,
+        "lon": 11.626389,
+        "icao": "EDBM",
+        "iata": "ZMG",
+        "country": "de"
+    },
+    {
         "name": "Mailand",
         "airportName": "Taliedo",
         "lat": 45.452329,
@@ -328,7 +379,10 @@
     },
     {
         "name": "Mannheim",
-        "altNames": ["Ludwigshafen", "Heidelberg"],
+        "altNames": [
+            "Ludwigshafen",
+            "Heidelberg"
+        ],
         "airportName": "Neuostheim",
         "lat": 49.4875,
         "lon": 8.466667,
@@ -346,15 +400,6 @@
         "country": "fr"
     },
     {
-        "name": "München",
-        "airportName": "Oberwiesenfeld",
-        "lat": 48.186858,
-        "lon": 11.547927,
-        "icao": "EDDM",
-        "iata": "MUC",
-        "country": "de"
-    },
-    {
         "name": "Moskau",
         "airportName": "Frunse",
         "lat": 55.591667,
@@ -364,6 +409,24 @@
         "country": "ru"
     },
     {
+        "name": "München",
+        "airportName": "Oberwiesenfeld",
+        "lat": 48.186858,
+        "lon": 11.547927,
+        "icao": "EDDM",
+        "iata": "MUC",
+        "country": "de"
+    },
+    {
+        "name": "Norderney",
+        "airportName": "Norderney",
+        "lat": 53.706944,
+        "lon": 7.230278,
+        "icao": "EDWY",
+        "iata": "NRD",
+        "country": "de"
+    },
+    {
         "name": "Nürnberg",
         "airportName": "",
         "lat": 49.475833,
@@ -371,6 +434,15 @@
         "icao": "EDDN",
         "iata": "NUE",
         "country": "de"
+    },
+    {
+        "name": "Oslo",
+        "airportName": "Gressholmen",
+        "lat": 59.883333,
+        "lon": 10.716667,
+        "icao": "ENGM",
+        "iata": "OSL",
+        "country": "no"
     },
     {
         "name": "Paris",
@@ -409,15 +481,6 @@
         "country": "ee"
     },
     {
-        "name": "Rom",
-        "airportName": "Littorio",
-        "lat": 41.951944,
-        "lon": 12.498889,
-        "icao": "LIRU",
-        "iata": "QLT",
-        "country": "it"
-    },
-    {
         "name": "Riga",
         "airportName": "Spilve",
         "lat": 56.946111,
@@ -427,13 +490,22 @@
         "country": "lv"
     },
     {
+        "name": "Rom",
+        "airportName": "Littorio",
+        "lat": 41.951944,
+        "lon": 12.498889,
+        "icao": "LIRU",
+        "iata": "QLT",
+        "country": "it"
+    },
+    {
         "name": "Saarbrücken",
         "airportName": "St. Arnual",
         "lat": 49.233333,
         "lon": 6.983333,
         "icao": "EDDR",
         "iata": "SCN",
-        "country": "de"        
+        "country": "de"
     },
     {
         "name": "Saloniki",
@@ -454,6 +526,15 @@
         "country": "at"
     },
     {
+        "name": "Sellin",
+        "airportName": "Sellin",
+        "lat": 54.383333,
+        "lon": 13.683333,
+        "icao": "EDCG",
+        "iata": "",
+        "country": "de"
+    },
+    {
         "name": "Sofia",
         "airportName": "Bojurischte",
         "lat": 42.695556,
@@ -472,12 +553,39 @@
         "country": "de"
     },
     {
+        "name": "Stockholm",
+        "airportName": "Bromma",
+        "lat": 59.354444,
+        "lon": 17.941667,
+        "icao": "ESSB",
+        "iata": "BMA",
+        "country": "se"
+    },
+    {
         "name": "Stuttgart",
         "airportName": "Böblingen",
         "lat": 48.689167,
         "lon": 8.994167,
         "icao": "EDDS",
         "iata": "STR",
+        "country": "de"
+    },
+    {
+        "name": "Swinemünde",
+        "airportName": "Swinemünde",
+        "lat": 53.91,
+        "lon": 14.25,
+        "icao": "EDAH",
+        "iata": "HDF",
+        "country": "de"
+    },
+    {
+        "name": "Tilsit",
+        "airportName": "Alt Weyhnoten",
+        "lat": 55.083333,
+        "lon": 21.883333,
+        "icao": "UMKT",
+        "iata": "",
         "country": "de"
     },
     {
@@ -488,6 +596,15 @@
         "icao": "LIPV",
         "iata": "VCE",
         "country": "it"
+    },
+    {
+        "name": "Wangerooge",
+        "airportName": "Wangerooge",
+        "lat": 53.782778,
+        "lon": 7.913889,
+        "icao": "EDWG",
+        "iata": "AGE",
+        "country": "de"
     },
     {
         "name": "Warschau",
@@ -508,6 +625,15 @@
         "country": "ru"
     },
     {
+        "name": "Westerland",
+        "airportName": "Westerland",
+        "lat": 54.913333,
+        "lon": 8.340556,
+        "icao": "EDXW",
+        "iata": "GWT",
+        "country": "de"
+    },
+    {
         "name": "Wien",
         "airportName": "Aspern",
         "lat": 48.233333,
@@ -515,6 +641,24 @@
         "icao": "LOXA",
         "iata": "VIE",
         "country": "at"
+    },
+    {
+        "name": "Wilhelmshaven",
+        "airportName": "Rüstringen",
+        "lat": 53.504722,
+        "lon": 8.053333,
+        "icao": "EDWI",
+        "iata": "WVN",
+        "country": "de"
+    },
+    {
+        "name": "Wyk",
+        "airportName": "Wyk",
+        "lat": 54.685278,
+        "lon": 8.530556,
+        "icao": "EDXY",
+        "iata": "OHR",
+        "country": "de"
     },
     {
         "name": "Zürich",

@@ -1,0 +1,58 @@
+{{define "airports.html"}}
+<div class="card">
+  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+    <div>
+      <h2 class="results-title" style="margin:0;">Historisches Flughafenverzeichnis (1935–1937)</h2>
+      <div class="results-meta">{{len .Airports}} Flughäfen angezeigt</div>
+    </div>
+    <div class="field" style="width:280px;">
+      <input type="search" name="q" value="{{.Query}}"
+             placeholder="Stadt, Flughafen, ICAO oder Land..."
+             hx-get="/airports"
+             hx-target="#airports-panel"
+             hx-trigger="keyup changed delay:150ms, search">
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="timetable">
+      <thead>
+        <tr>
+          <th>Stadt</th>
+          <th>Flughafen (1936)</th>
+          <th>ICAO / IATA</th>
+          <th>Land</th>
+          <th>Winterzeit</th>
+          <th>Sommerzeit 36</th>
+          <th>Koordinaten</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Airports}}
+        <tr>
+          <td>
+            <strong>{{.Name}}</strong>
+            {{if .AltNames}}<div style="font-size:0.76rem; color:var(--muted);">{{.AltNames}}</div>{{end}}
+          </td>
+          <td>{{if .AirportName}}{{.AirportName}}{{else}}–{{end}}</td>
+          <td class="mono"><strong>{{.Icao}}</strong>{{if .Iata}} / {{.Iata}}{{end}}</td>
+          <td class="mono" style="text-transform:uppercase;">{{.Country}}</td>
+          <td class="mono">{{.WinterTz}}</td>
+          <td class="mono">{{.SummerTz}}</td>
+          <td class="mono" style="font-size:0.78rem; color:var(--muted);">{{printf "%.3f" .Lat}}, {{printf "%.3f" .Lon}}</td>
+          <td>
+            <button type="button" class="pill-btn"
+                    hx-get="/departures?airport={{.Icao}}&date=1936-08-05"
+                    hx-target="#departures-panel"
+                    onclick="switchTab('departures')">
+              Abflugtafel
+            </button>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{end}}

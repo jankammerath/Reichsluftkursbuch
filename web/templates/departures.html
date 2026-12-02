@@ -1,0 +1,108 @@
+{{define "departures.html"}}
+<div class="card">
+  <form hx-get="/departures" hx-target="#departures-panel" hx-indicator="#dep-loading"
+        style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:end;">
+    <div class="field" style="flex:1; min-width:220px;">
+      <label for="dep-airport">Flughafen</label>
+      <select name="airport" id="dep-airport"
+              hx-get="/departures" hx-target="#departures-panel" hx-include="closest form">
+        {{range .ActiveAirports}}
+        <option value="{{.Icao}}" {{if eq .Icao $.SelectedAirport.Icao}}selected{{end}}>
+          {{.ShortName}}{{if and .AirportName (ne .AirportName .Name)}} ({{.AirportName}}){{end}} [{{.Icao}}]
+        </option>
+        {{end}}
+      </select>
+    </div>
+    <div class="field" style="width:180px;">
+      <label for="dep-date">Datum</label>
+      <input type="date" name="date" id="dep-date" value="{{.Date}}"
+             min="{{.Stats.EarliestDate}}" max="{{.Stats.LatestDate}}"
+             hx-get="/departures" hx-target="#departures-panel" hx-include="closest form">
+    </div>
+    <button type="submit" class="btn-primary">Aktualisieren</button>
+    <span id="dep-loading" class="htmx-indicator"><span class="spinner"></span></span>
+  </form>
+</div>
+
+<div class="results-header">
+  <div>
+    <h2 class="results-title">Flugtafel: {{.SelectedAirport.DisplayName}} ({{.SelectedAirport.Icao}})</h2>
+    <div class="results-meta">{{.DateDisplay}} · Ortszeit <span class="mono">{{.LocalTz}}</span> · {{len .Departures}} Abflüge, {{len .Arrivals}} Ankünfte</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0; color:var(--navy);">Abflüge ({{len .Departures}})</h3>
+  {{if eq (len .Departures) 0}}
+    <p style="color:var(--muted);">Keine planmäßigen Abflüge an diesem Tag.</p>
+  {{else}}
+    <div class="table-wrap">
+      <table class="timetable">
+        <thead>
+          <tr>
+            <th>Abflug</th>
+            <th>Strecke</th>
+            <th>Ziel</th>
+            <th>Ankunft (Ortszeit)</th>
+            <th>Dauer</th>
+            <th>Entfernung</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Departures}}
+          <tr>
+            <td class="mono"><strong>{{.DepTime}}</strong></td>
+            <td><span class="flight-badge mono">{{.Code}}</span></td>
+            <td><strong>{{.DestName}}</strong> <span class="mono" style="color:var(--muted);">{{.DestIcao}}</span></td>
+            <td class="mono">{{.ArrTime}}</td>
+            <td class="mono">{{formatDuration .DurationMinutes}}</td>
+            <td class="mono">{{printf "%.0f" .DistanceKm}} km</td>
+            <td>
+              <button type="button" class="pill-btn"
+                      onclick="quickSearch('{{.OriginIcao}}','{{.DestIcao}}','{{$.Date}}')">
+                Verbindung
+              </button>
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  {{end}}
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0; color:var(--navy);">Ankünfte ({{len .Arrivals}})</h3>
+  {{if eq (len .Arrivals) 0}}
+    <p style="color:var(--muted);">Keine planmäßigen Ankünfte an diesem Tag.</p>
+  {{else}}
+    <div class="table-wrap">
+      <table class="timetable">
+        <thead>
+          <tr>
+            <th>Ankunft</th>
+            <th>Strecke</th>
+            <th>Herkunft</th>
+            <th>Abflug (Ortszeit)</th>
+            <th>Dauer</th>
+            <th>Entfernung</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Arrivals}}
+          <tr>
+            <td class="mono"><strong>{{.ArrTime}}</strong></td>
+            <td><span class="flight-badge mono">{{.Code}}</span></td>
+            <td><strong>{{.OriginName}}</strong> <span class="mono" style="color:var(--muted);">{{.OriginIcao}}</span></td>
+            <td class="mono">{{.DepTime}}</td>
+            <td class="mono">{{formatDuration .DurationMinutes}}</td>
+            <td class="mono">{{printf "%.0f" .DistanceKm}} km</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  {{end}}
+</div>
+{{end}}
