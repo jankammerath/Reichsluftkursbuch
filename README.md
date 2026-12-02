@@ -1,6 +1,51 @@
 # Reichsluftkursbuch
 
-Interactive flight availability and rate information for Deutsche Lufthansa flights in between **1935-10-06** and **1937-04-03**. The term *Reichsluftkursbuch* describes the official timetable issued for the timetables and routes.
+**Live App: [https://jankammerath.github.io/Reichsluftkursbuch/](https://jankammerath.github.io/Reichsluftkursbuch/)**
+
+Interactive flight search, airport timetable board, and historical Reichsmark (RM) fare calculator for Deutsche Lufthansa flights between **1935-10-06** and **1937-04-03**. The term *Reichsluftkursbuch* describes the official German aviation timetable issued for scheduled routes and fares.
+
+Built as a 100% static website powered by a zero-dependency **Rust WebAssembly** engine (`~95 KB` gzipped) with all timetable, airport, timezone, and fare data embedded directly in the `.wasm` module — no backend server required.
+
+## Features
+
+- **3 Historical Timetable Seasons**: Winter 1935/36, Summer 1936 (Olympics), and Winter 1936/37 (**93,135** flights across **73** airports and **401** RM fare rules).
+- **Multi-Leg Connection Search**: Finds direct and connecting itineraries (up to 3 stops) with historical 1935–1937 local timezones (including Amsterdam Time `UTC+0:20` and 1936 Summer Time), great-circle distances, and inline SVG route maps.
+- **Historical RM Fare Pricing**: Calculates published through-fares (*Durchgangstarife*), discounted connecting leg fares, the RM 12.– multi-leg minimum, and the 20% return-flight discount (*Rückflug-Ermäßigung*).
+- **Airport Departures & Arrivals Board**: View all scheduled departures and arrivals for any airport on any date.
+- **Bilingual UI (EN / DE)**: Defaults to English and automatically switches to German when the browser locale is German (`de`, `de-DE`, `de-AT`, `de-CH`, etc.), with a manual toggle in the navigation bar.
+
+## Screenshots
+
+### Flight Search & Route Map
+![Flight Search](screenshots/flights.png)
+
+### Airport Departures & Arrivals Board
+![Departures Board](screenshots/departures.png)
+
+### Historic Airport Directory
+![Airport Directory](screenshots/airports.png)
+
+## Development & Local Preview
+
+### Prerequisites
+- Rust toolchain (`stable`) with the `wasm32-unknown-unknown` target:
+  ```bash
+  rustup target add wasm32-unknown-unknown
+  ```
+
+### Build & Test
+```bash
+# Run unit tests
+cargo test
+
+# Build release WebAssembly module into site/
+./build-static.sh
+
+# Preview locally
+python3 -m http.server -d site 8080
+```
+
+Push to `main` to automatically test, build, and deploy `site/` to GitHub Pages via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 ## Sources
 
