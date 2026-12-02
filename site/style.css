@@ -740,6 +740,17 @@ table.timetable tbody tr:hover {
   background: var(--surface);
 }
 
+.site-footer a {
+  color: var(--navy);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  text-decoration: underline;
+  color: var(--crimson);
+}
+
 @media (max-width: 860px) {
   .search-grid {
     grid-template-columns: 1fr;

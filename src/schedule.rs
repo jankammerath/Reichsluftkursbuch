@@ -13,7 +13,7 @@ const PRICES_W36: &str = include_str!("../data/prices/dlh_winter-1936.tsv");
 
 pub const MIN_CONNECTING_SECS: i64 = 10 * 60;
 pub const MAX_CONNECTING_SECS: i64 = 1440 * 60;
-const MAX_TOTAL_TRIP_SECS: i64 = 36 * 3600;
+const MAX_TOTAL_TRIP_SECS: i64 = 72 * 3600;
 
 #[derive(Clone, Debug)]
 pub struct AirportTimezone {
@@ -596,7 +596,7 @@ impl FlightSchedule {
         max_stops: usize,
         sort_by: &str,
     ) -> Vec<Itinerary> {
-        let max_legs = max_stops.min(3) + 1;
+        let max_legs = max_stops.min(9) + 1;
         let first_legs = self.departures_on_date(origin_idx, day);
 
         struct State {
@@ -625,7 +625,7 @@ impl FlightSchedule {
             }
         }
 
-        const MAX_EXPANDED: usize = 12_000;
+        const MAX_EXPANDED: usize = 25_000;
         let mut expanded = 0usize;
 
         while let Some(curr) = queue.pop_front() {

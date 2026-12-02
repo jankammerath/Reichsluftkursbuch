@@ -9,7 +9,7 @@ Built as a 100% static website powered by a zero-dependency **Rust WebAssembly**
 ## Features
 
 - **3 Historical Timetable Seasons**: Winter 1935/36, Summer 1936 (Olympics), and Winter 1936/37 (**93,135** flights across **73** airports and **401** RM fare rules).
-- **Multi-Leg Connection Search**: Finds direct and connecting itineraries (up to 3 stops) with historical 1935–1937 local timezones (including Amsterdam Time `UTC+0:20` and 1936 Summer Time), great-circle distances, and inline SVG route maps.
+- **Multi-Leg Connection Search**: Finds direct and connecting itineraries (up to 9 stops) with historical 1935–1937 local timezones (including Amsterdam Time `UTC+0:20` and 1936 Summer Time), great-circle distances, and inline SVG route maps.
 - **Historical RM Fare Pricing**: Calculates published through-fares (*Durchgangstarife*), discounted connecting leg fares, the RM 12.– multi-leg minimum, and the 20% return-flight discount (*Rückflug-Ermäßigung*).
 - **Airport Departures & Arrivals Board**: View all scheduled departures and arrivals for any airport on any date.
 - **Bilingual UI (EN / DE)**: Defaults to English and automatically switches to German when the browser locale is German (`de`, `de-DE`, `de-AT`, `de-CH`, etc.), with a manual toggle in the navigation bar.
