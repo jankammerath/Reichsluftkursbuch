@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reichsluftkursbuch 1935–1937 · Historischer Flugplan</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div>
+          <h1>Reichsluftkursbuch</h1>
+          <p class="brand-sub">Historischer Flugplan &amp; Tarifauskunft (1935–1937)</p>
+        </div>
+      </div>
+      <div class="header-stats">
+        <span class="stat-pill"><strong id="stat-airports">–</strong> Flughäfen</span>
+        <span class="stat-pill"><strong id="stat-flights" class="mono">–</strong> Flüge</span>
+        <span class="stat-pill"><strong id="stat-prices">–</strong> Tarife</span>
+        <span class="stat-pill mono" id="stat-range">1935-10-06 – 1937-04-03</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <button type="button" class="nav-tab active" id="tab-search" onclick="switchTab('search')">
+        Verbindungssuche
+      </button>
+      <button type="button" class="nav-tab" id="tab-departures" onclick="openDepartures()">
+        Abflugtafel
+      </button>
+      <button type="button" class="nav-tab" id="tab-airports" onclick="openAirports()">
+        Flughäfen (<span id="tab-airports-count">–</span>)
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: FLIGHT SEARCH -->
+    <section id="panel-search">
+      <form class="card" id="search-form" onsubmit="event.preventDefault(); runSearch(true);">
+        <div class="search-grid">
+          <div class="field">
+            <label for="from">Abflug (Von)</label>
+            <select name="from" id="from" required></select>
+          </div>
+
+          <button type="button" class="swap-btn" title="Abflug und Ziel tauschen" onclick="swapAirports()">⇄</button>
+
+          <div class="field">
+            <label for="to">Ziel (Nach)</label>
+            <select name="to" id="to" required></select>
+          </div>
+
+          <div class="field">
+            <label for="date">Hinflug</label>
+            <input type="date" name="date" id="date" value="1936-08-05" min="1935-10-06" max="1937-04-03" required>
+          </div>
+
+          <div class="field">
+            <label for="returnDate">Rückflug (optional)</label>
+            <input type="date" name="returnDate" id="returnDate" value="" min="1935-10-06" max="1937-04-03">
+          </div>
+        </div>
+
+        <div class="search-options">
+          <div class="season-pills">
+            <span>Flugplan-Saison:</span>
+            <button type="button" class="pill-btn" onclick="setDate('1935-11-18')">Winter 1935/36</button>
+            <button type="button" class="pill-btn" onclick="setDate('1936-08-05')">Sommer 1936 (Olympia)</button>
+            <button type="button" class="pill-btn" onclick="setDate('1936-11-16')">Winter 1936/37</button>
+          </div>
+
+          <div class="filter-controls">
+            <div class="field" style="flex-direction: row; align-items: center; gap: 0.4rem;">
+              <label for="maxStops" style="margin:0;">Max. Umstiege:</label>
+              <select name="maxStops" id="maxStops" style="width:auto; padding:0.4rem 0.6rem;">
+                <option value="0">Direktflug</option>
+                <option value="1">Max. 1</option>
+                <option value="2" selected>Max. 2</option>
+                <option value="3">Max. 3</option>
+              </select>
+            </div>
+
+            <div class="field" style="flex-direction: row; align-items: center; gap: 0.4rem;">
+              <label for="sort" style="margin:0;">Sortierung:</label>
+              <select name="sort" id="sort" style="width:auto; padding:0.4rem 0.6rem;">
+                <option value="arrival" selected>Früheste Ankunft</option>
+                <option value="duration">Kürzeste Flugzeit</option>
+                <option value="price">Günstigster Preis</option>
+                <option value="stops">Wenigste Umstiege</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-primary">Flüge suchen</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="results">
+        <div class="card empty-state" id="welcome-card">
+          <h3>Willkommen beim digitalen Reichsluftkursbuch</h3>
+          <p>Wählen Sie Abflug- und Zielflughafen sowie ein Datum zwischen <strong class="mono">1935-10-06</strong> und <strong class="mono">1937-04-03</strong>.</p>
+          <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap; margin-top:1rem;">
+            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','EGCR','1936-11-16')">Berlin → London (Winter 36)</button>
+            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','LIRU','1936-08-05')">Berlin → Rom (Sommer 36)</button>
+            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','UUMU','1936-08-05')">Berlin → Moskau (Sommer 36)</button>
+            <button type="button" class="btn-secondary" onclick="quickSearch('EDDH','EDWR','1936-07-15')">Hamburg → Borkum (Inselverkehr)</button>
+            <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','ESSB','1936-08-05')">Berlin → Stockholm (Olympia 36)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DEPARTURES BOARD -->
+    <section id="panel-departures" style="display:none;">
+      <div id="departures-panel">
+        <div class="card empty-state">Lade Abflugtafel...</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AIRPORTS DIRECTORY -->
+    <section id="panel-airports" style="display:none;">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+          <div>
+            <h2 class="results-title" style="margin:0;">Historisches Flughafenverzeichnis (1935–1937)</h2>
+            <div class="results-meta"><span id="airports-shown-count">0</span> Flughäfen angezeigt</div>
+          </div>
+          <div class="field" style="width:280px;">
+            <input type="search" id="airports-filter"
+                   placeholder="Stadt, Flughafen, ICAO oder Land..."
+                   oninput="filterAirports()">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="timetable">
+            <thead>
+              <tr>
+                <th>Stadt</th>
+                <th>Flughafen (1936)</th>
+                <th>ICAO / IATA</th>
+                <th>Land</th>
+                <th>Winterzeit</th>
+                <th>Sommerzeit 36</th>
+                <th>Koordinaten</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="airports-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Digitale Rekonstruktion historischer Luftverkehrsdaten (DLH, 1935–1937) zu Bildungs- und Forschungszwecken. Keine Verbindung zu heute tätigen Unternehmen.
+  </footer>
+</body>
+</html>
