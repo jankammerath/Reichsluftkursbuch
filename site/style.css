@@ -679,8 +679,13 @@ body {
 }
 
 /* Tables (Departures & Airports) */
+.airports-search-field {
+  width: 280px;
+}
+
 .table-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 table.timetable {
@@ -697,11 +702,18 @@ table.timetable th {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
 table.timetable td {
   padding: 0.6rem 0.75rem;
   border-bottom: 1px solid #e6decb;
+  vertical-align: middle;
+}
+
+table.timetable td.mono,
+table.timetable td:last-child {
+  white-space: nowrap;
 }
 
 table.timetable tbody tr:hover {
@@ -893,6 +905,90 @@ table.timetable tbody tr:hover {
   }
   .layover-row {
     margin-left: 0;
+  }
+  .airports-search-field {
+    width: 100%;
+  }
+  /* Mobile card layout for Historic Airport Directory */
+  #panel-airports table.timetable thead {
+    display: none;
+  }
+  #panel-airports table.timetable,
+  #panel-airports table.timetable tbody {
+    display: block;
+    width: 100%;
+  }
+  #panel-airports table.timetable tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #e6decb;
+    align-items: center;
+  }
+  #panel-airports table.timetable tbody tr:hover {
+    background: transparent;
+  }
+  #panel-airports table.timetable td {
+    padding: 0;
+    border: none;
+    white-space: normal;
+  }
+  /* Col 1: City name */
+  #panel-airports table.timetable td:nth-child(1) {
+    grid-column: 1;
+    font-size: 0.96rem;
+  }
+  /* Col 3: ICAO / IATA */
+  #panel-airports table.timetable td:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+    white-space: nowrap;
+    font-size: 0.84rem;
+  }
+  /* Col 2: Airport (1936) */
+  #panel-airports table.timetable td:nth-child(2) {
+    grid-column: 1;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+  /* Col 4: Country */
+  #panel-airports table.timetable td:nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  /* Col 5 & 6: Winter / Summer TZ */
+  #panel-airports table.timetable td:nth-child(5),
+  #panel-airports table.timetable td:nth-child(6) {
+    grid-column: 1;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  #panel-airports table.timetable td:nth-child(5)::before {
+    content: "Winter: ";
+    font-family: inherit;
+  }
+  #panel-airports table.timetable td:nth-child(6)::before {
+    content: "Summer 36: ";
+    font-family: inherit;
+  }
+  html[lang="de"] #panel-airports table.timetable td:nth-child(6)::before {
+    content: "Sommer 36: ";
+  }
+  /* Col 7: Coordinates (hide on compact mobile card to reduce clutter) */
+  #panel-airports table.timetable td:nth-child(7) {
+    display: none;
+  }
+  /* Col 8: Departures button */
+  #panel-airports table.timetable td:nth-child(8) {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+    text-align: right;
+    align-self: center;
   }
 }
 
