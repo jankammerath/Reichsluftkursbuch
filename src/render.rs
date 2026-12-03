@@ -5,6 +5,7 @@ use crate::date::{
     days_to_unix, format_date, format_display_date, parse_date, season_label, unix_to_local_hhmm,
     ymd_to_days, Lang,
 };
+use crate::map1936::BASEMAP_1936;
 use crate::schedule::{distance_km, Flight, FlightSchedule, Itinerary};
 
 pub fn escape_html(s: &str) -> String {
@@ -668,6 +669,46 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
     );
 }
 
+fn render_basemap_1936<F>(
+    b: &mut String,
+    min_lat: f64,
+    max_lat: f64,
+    min_lon: f64,
+    max_lon: f64,
+    stroke_width: f64,
+    proj: &F,
+) where
+    F: Fn(f64, f64) -> (f64, f64),
+{
+    let min_la50 = (min_lat * 50.0).floor() as i16;
+    let max_la50 = (max_lat * 50.0).ceil() as i16;
+    let min_lo50 = (min_lon * 50.0).floor() as i16;
+    let max_lo50 = (max_lon * 50.0).ceil() as i16;
+
+    let _ = write!(
+        b,
+        r##"<g fill="#efe7d6" stroke="#b3a58a" stroke-width="{:.2}" stroke-linejoin="round">"##,
+        stroke_width
+    );
+    for &(p_min_la, p_max_la, p_min_lo, p_max_lo, pts) in BASEMAP_1936 {
+        if p_max_la < min_la50 || p_min_la > max_la50 || p_max_lo < min_lo50 || p_min_lo > max_lo50
+        {
+            continue;
+        }
+        b.push_str(r#"<path d=""#);
+        for (idx, &(la50, lo50)) in pts.iter().enumerate() {
+            let (x, y) = proj((la50 as f64) / 50.0, (lo50 as f64) / 50.0);
+            if idx == 0 {
+                let _ = write!(b, "M{:.1},{:.1}", x, y);
+            } else {
+                let _ = write!(b, "L{:.1},{:.1}", x, y);
+            }
+        }
+        b.push_str(r#"Z"/>"#);
+    }
+    b.push_str("</g>");
+}
+
 fn render_route_svg(sched: &FlightSchedule, flights: &[Flight], lang: Lang) -> String {
     if flights.is_empty() {
         return String::new();
@@ -705,9 +746,14 @@ fn render_route_svg(sched: &FlightSchedule, flights: &[Flight], lang: Lang) -> S
         span_lat = (span_lon * cos_lat) / aspect;
     }
 
+    let view_min_lat = mid_lat - span_lat / 2.0;
+    let view_max_lat = mid_lat + span_lat / 2.0;
+    let view_min_lon = mid_lon - span_lon / 2.0;
+    let view_max_lon = mid_lon + span_lon / 2.0;
+
     let proj = |lat: f64, lon: f64| -> (f64, f64) {
-        let x = ((lon - (mid_lon - span_lon / 2.0)) / span_lon) * W;
-        let y = (1.0 - (lat - (mid_lat - span_lat / 2.0)) / span_lat) * H;
+        let x = ((lon - view_min_lon) / span_lon) * W;
+        let y = (1.0 - (lat - view_min_lat) / span_lat) * H;
         (x, y)
     };
 
@@ -716,26 +762,30 @@ fn render_route_svg(sched: &FlightSchedule, flights: &[Flight], lang: Lang) -> S
         Lang::En => "Route map",
     };
 
-    let mut b = String::with_capacity(1024);
+    let mut b = String::with_capacity(4096);
     let _ = write!(
         b,
-        r##"<svg viewBox="0 0 270 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{}"><rect width="270" height="170" rx="4" fill="#ebe2ce"/>"##,
+        r##"<svg viewBox="0 0 270 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{}"><rect width="270" height="170" rx="4" fill="#d6e1e8"/>"##,
         aria
     );
+    // Subtle ocean graticule
     for g in [45.0, 90.0, 135.0, 180.0, 225.0] {
         let _ = write!(
             b,
-            r##"<line x1="{:.0}" y1="0" x2="{:.0}" y2="170" stroke="#dfd3ba" stroke-width="1"/>"##,
+            r##"<line x1="{:.0}" y1="0" x2="{:.0}" y2="170" stroke="#c3d1db" stroke-width="0.7" opacity="0.6"/>"##,
             g, g
         );
     }
     for g in [34.0, 68.0, 102.0, 136.0] {
         let _ = write!(
             b,
-            r##"<line x1="0" y1="{:.0}" x2="270" y2="{:.0}" stroke="#dfd3ba" stroke-width="1"/>"##,
+            r##"<line x1="0" y1="{:.0}" x2="270" y2="{:.0}" stroke="#c3d1db" stroke-width="0.7" opacity="0.6"/>"##,
             g, g
         );
     }
+
+    // 1936 historical basemap (coastlines + 1936 borders)
+    render_basemap_1936(&mut b, view_min_lat, view_max_lat, view_min_lon, view_max_lon, 0.85, &proj);
 
     for i in 0..points.len() - 1 {
         let (x1, y1) = proj(points[i].lat, points[i].lon);
@@ -769,7 +819,7 @@ fn render_route_svg(sched: &FlightSchedule, flights: &[Flight], lang: Lang) -> S
         let dy = if y < 22.0 { 15.0 } else { -9.0 };
         let _ = write!(
             b,
-            r##"<text x="{:.1}" y="{:.1}" text-anchor="{}" font-size="10" font-weight="700" fill="#14273d" font-family="sans-serif">{}</text>"##,
+            r##"<text x="{:.1}" y="{:.1}" text-anchor="{}" font-size="10" font-weight="700" fill="#14273d" stroke="#efe7d6" stroke-width="2.6" paint-order="stroke" font-family="sans-serif">{}</text>"##,
             x + dx,
             y + dy,
             anchor,
@@ -1179,18 +1229,18 @@ pub fn render_network_map_html(
     // SVG Map
     let _ = write!(
         out,
-        r##"<div class="netmap-svg-wrap"><svg class="netmap-svg" viewBox="0 0 900 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{}"><rect width="900" height="460" rx="6" fill="#ebe2ce"/>"##,
+        r##"<div class="netmap-svg-wrap"><svg class="netmap-svg" viewBox="0 0 900 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{}"><rect width="900" height="460" rx="6" fill="#d6e1e8"/>"##,
         title
     );
 
-    // Graticule grid
+    // Subtle ocean graticule grid
     let (lat_step, lon_step) = if is_atlantic { (15.0, 20.0) } else { (5.0, 5.0) };
     let mut lat = (min_lat / lat_step).ceil() * lat_step;
     while lat < max_lat {
         let (_, y) = proj(lat, min_lon);
         let _ = write!(
             out,
-            r##"<line x1="0" y1="{:.1}" x2="900" y2="{:.1}" stroke="#dfd3ba" stroke-width="1"/>"##,
+            r##"<line x1="0" y1="{:.1}" x2="900" y2="{:.1}" stroke="#c3d1db" stroke-width="0.8" opacity="0.65"/>"##,
             y, y
         );
         lat += lat_step;
@@ -1200,11 +1250,14 @@ pub fn render_network_map_html(
         let (x, _) = proj(min_lat, lon);
         let _ = write!(
             out,
-            r##"<line x1="{:.1}" y1="0" x2="{:.1}" y2="460" stroke="#dfd3ba" stroke-width="1"/>"##,
+            r##"<line x1="{:.1}" y1="0" x2="{:.1}" y2="460" stroke="#c3d1db" stroke-width="0.8" opacity="0.65"/>"##,
             x, x
         );
         lon += lon_step;
     }
+
+    // 1936 historical basemap (coastlines + 1936 borders)
+    render_basemap_1936(&mut out, min_lat, max_lat, min_lon, max_lon, if is_atlantic { 0.7 } else { 1.0 }, &proj);
 
     // Draw background route edges
     for &(a_idx, b_idx, is_zep) in &all_edges {

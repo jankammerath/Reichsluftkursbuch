@@ -1590,7 +1590,7 @@ table.timetable tbody tr:hover {
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
-  background: #ebe2ce;
+  background: #d6e1e8;
 }
 
 .netmap-svg {
