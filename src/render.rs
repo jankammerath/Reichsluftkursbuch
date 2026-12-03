@@ -30,6 +30,54 @@ pub fn format_duration(mins: i64) -> String {
     }
 }
 
+/// Historical purchasing power conversion (Deutsche Bundesbank, 1936 RM -> modern EUR & USD).
+const RM_1936_TO_EUR: f64 = 5.30;
+const EUR_TO_USD: f64 = 1.08;
+
+pub fn format_modern_tooltip(rm: f64, lang: Lang) -> String {
+    let eur = (rm * RM_1936_TO_EUR).round() as i64;
+    let usd = (rm * RM_1936_TO_EUR * EUR_TO_USD).round() as i64;
+    let eur_s = format_thousands(eur, lang);
+    let usd_s = format_thousands(usd, lang);
+    match lang {
+        Lang::En => format!("€ {} ($ {}) in today's money", eur_s, usd_s),
+        Lang::De => format!("€ {} ($ {}) in heutiger Kaufkraft", eur_s, usd_s),
+    }
+}
+
+fn format_thousands(n: i64, lang: Lang) -> String {
+    let neg = n < 0;
+    let s = n.abs().to_string();
+    let sep = match lang {
+        Lang::De => '.',
+        Lang::En => ',',
+    };
+    let mut out = String::with_capacity(s.len() + s.len() / 3 + 1);
+    if neg {
+        out.push('-');
+    }
+    let rem = s.len() % 3;
+    if rem > 0 {
+        out.push_str(&s[..rem]);
+    }
+    for i in (rem..s.len()).step_by(3) {
+        if !out.is_empty() && !(neg && out.len() == 1) {
+            out.push(sep);
+        }
+        out.push_str(&s[i..i + 3]);
+    }
+    out
+}
+
+pub fn format_rm_with_tooltip(price: f64, lang: Lang) -> String {
+    let label = format_rm(price, lang);
+    let tip = escape_html(&format_modern_tooltip(price, lang));
+    format!(
+        r#"<span class="price-tip" tabindex="0" title="{}" data-tooltip="{}">{}</span>"#,
+        tip, tip, label
+    )
+}
+
 pub fn format_rm(price: f64, lang: Lang) -> String {
     if (price - price.trunc()).abs() < 1e-9 {
         format!("RM {:.0}.–", price)
@@ -237,8 +285,8 @@ pub fn render_search_html(
                 let _ = write!(
                     out,
                     r#"<div class="return-banner"><div><strong>Hin- &amp; Rückflug-Ermäßigung (20% auf den Rückflug):</strong> Günstigste Kombination ab <strong class="mono">{}</strong> (statt {} bei Einzelbuchung)</div><div class="mono" style="font-size:0.82rem;">Hin: {} · Rück: {}</div></div>"#,
-                    format_rm(disc, lang),
-                    format_rm(full, lang),
+                    format_rm_with_tooltip(disc, lang),
+                    format_rm_with_tooltip(full, lang),
                     escape_html(date_str),
                     escape_html(return_date_str),
                 );
@@ -247,8 +295,8 @@ pub fn render_search_html(
                 let _ = write!(
                     out,
                     r#"<div class="return-banner"><div><strong>Round-Trip Discount (20% off return leg):</strong> Lowest combination from <strong class="mono">{}</strong> (instead of {} booked separately)</div><div class="mono" style="font-size:0.82rem;">Out: {} · Return: {}</div></div>"#,
-                    format_rm(disc, lang),
-                    format_rm(full, lang),
+                    format_rm_with_tooltip(disc, lang),
+                    format_rm_with_tooltip(full, lang),
                     escape_html(date_str),
                     escape_html(return_date_str),
                 );
@@ -483,9 +531,9 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
         let _ = write!(
             out,
             r#"<div class="price-main mono">{}</div><div class="price-sub mono">{}: {}</div>"#,
-            format_rm(it.fare.total_price, lang),
+            format_rm_with_tooltip(it.fare.total_price, lang),
             rt_label,
-            format_rm(it.fare.return_price, lang),
+            format_rm_with_tooltip(it.fare.return_price, lang),
         );
         if it.fare.is_through_fare {
             let tag = match lang {
@@ -515,7 +563,7 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
             out,
             r#"<div class="price-main mono">{} {}*</div><div class="price-sub">{}</div>"#,
             from_lbl,
-            format_rm(it.fare.total_price, lang),
+            format_rm_with_tooltip(it.fare.total_price, lang),
             excl_lbl
         );
     } else {
@@ -578,7 +626,7 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
                 let _ = write!(
                     out,
                     r#"<strong style="color:var(--crimson);">{}</strong>"#,
-                    format_rm(lp.price, lang)
+                    format_rm_with_tooltip(lp.price, lang)
                 );
                 if lp.is_connecting {
                     let _ = write!(

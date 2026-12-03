@@ -224,6 +224,7 @@ mod tests {
         assert!(html_en.contains("Through fare"));
         assert!(html_en.contains("Return flight"));
         assert!(html_en.contains("RM 130"));
+        assert!(html_en.contains("in today&#39;s money"));
         assert!(html_en.contains("<svg"));
 
         // German
@@ -240,6 +241,7 @@ mod tests {
         assert!(html_de.contains("Durchgangstarif"));
         assert!(html_de.contains("Rückflug"));
         assert!(html_de.contains("RM 130"));
+        assert!(html_de.contains("in heutiger Kaufkraft"));
 
         // Summer 1936 Berlin -> Stockholm
         let html_s36 =
