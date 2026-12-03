@@ -1034,3 +1034,390 @@ pub fn render_airports_table_rows(sched: &FlightSchedule, query: &str, lang: Lan
 
     format!("<!--COUNT:{}-->{}", count, rows)
 }
+
+pub fn render_network_map_html(
+    sched: &FlightSchedule,
+    selected_icao: &str,
+    date_str: &str,
+    view: &str,
+    lang: Lang,
+) -> String {
+    let day = parse_date(date_str).unwrap_or_else(|| ymd_to_days(1936, 8, 5));
+    let clean_date = format_date(day);
+    let selected_idx = if selected_icao.is_empty() {
+        None
+    } else {
+        sched.get_airport_idx(selected_icao)
+    };
+    let is_atlantic = view == "atlantic";
+
+    // Bounding box: Europe (default) or Transatlantic (includes Lakehurst, Recife, Rio)
+    let (min_lat, max_lat, min_lon, max_lon) = if is_atlantic {
+        (-28.0_f64, 64.0_f64, -82.0_f64, 42.0_f64)
+    } else {
+        (37.5_f64, 61.5_f64, -5.5_f64, 39.5_f64)
+    };
+
+    const W: f64 = 900.0;
+    const H: f64 = 460.0;
+    let proj = |lat: f64, lon: f64| -> (f64, f64) {
+        let x = ((lon - min_lon) / (max_lon - min_lon)) * W;
+        let y = (1.0 - (lat - min_lat) / (max_lat - min_lat)) * H;
+        (x, y)
+    };
+    let in_bounds = |lat: f64, lon: f64| -> bool {
+        lat >= min_lat && lat <= max_lat && lon >= min_lon && lon <= max_lon
+    };
+
+    // Collect all unique active direct edges (across all timetables or active on this season;
+    // using all rules in the current season so the map always looks rich, and highlighting
+    // exact connections on the selected date or season when an airport is clicked).
+    let mut all_edges: HashSet<(usize, usize, bool)> = HashSet::new();
+    for (o_idx, rules) in sched.rules_from.iter().enumerate() {
+        for r in rules {
+            let is_zep = r.carrier == "DZR";
+            let (a, b) = if o_idx < r.dest_idx {
+                (o_idx, r.dest_idx)
+            } else {
+                (r.dest_idx, o_idx)
+            };
+            all_edges.insert((a, b, is_zep));
+        }
+    }
+
+    // If an airport is selected, collect its direct outgoing connections:
+    // prefer flights on `day`, and also note seasonal direct routes if none on that exact day.
+    let mut selected_dests: HashSet<usize> = HashSet::new();
+    let mut selected_zep_dests: HashSet<usize> = HashSet::new();
+    let mut day_flights_by_dest: Vec<(usize, Vec<Flight>)> = Vec::new();
+    let mut seasonal_dests: Vec<(usize, bool)> = Vec::new();
+
+    if let Some(sel) = selected_idx {
+        let deps = sched.departures_on_date(sel, day);
+        let mut map_by_dest: std::collections::BTreeMap<usize, Vec<Flight>> =
+            std::collections::BTreeMap::new();
+        for f in deps {
+            selected_dests.insert(f.dest_idx);
+            if f.carrier == "DZR" {
+                selected_zep_dests.insert(f.dest_idx);
+            }
+            map_by_dest.entry(f.dest_idx).or_default().push(f);
+        }
+        for (d_idx, list) in map_by_dest {
+            day_flights_by_dest.push((d_idx, list));
+        }
+        day_flights_by_dest.sort_by(|a, b| {
+            sched.airports[a.0]
+                .name
+                .cmp(&sched.airports[b.0].name)
+        });
+
+        // Also gather all direct seasonal destinations from `sel` not operating on `day`
+        let mut seen_seas: HashSet<usize> = HashSet::new();
+        for r in &sched.rules_from[sel] {
+            if !selected_dests.contains(&r.dest_idx) && seen_seas.insert(r.dest_idx) {
+                seasonal_dests.push((r.dest_idx, r.carrier == "DZR"));
+            }
+        }
+        seasonal_dests.sort_by(|a, b| {
+            sched.airports[a.0]
+                .name
+                .cmp(&sched.airports[b.0].name)
+        });
+    }
+
+    let (
+        title,
+        subtitle,
+        btn_eu,
+        btn_atl,
+        hint_click,
+        lbl_direct_on,
+        lbl_seasonal_only,
+        btn_search_route,
+        btn_departures,
+        lbl_no_day_flights,
+    ) = match lang {
+        Lang::De => (
+            "Streckennetz 1935–1937",
+            "Klicken Sie auf einen Flughafen, um direkte Verbindungen anzuzeigen.",
+            "Europa",
+            "Transatlantik (Zeppelin)",
+            "Flughafen auf der Karte auswählen",
+            "Direktverbindungen am",
+            "Weitere saisonale Direktziele",
+            "Flüge suchen →",
+            "Abflugtafel",
+            "Keine Direktabflüge an diesem Tag (siehe saisonale Ziele oder anderes Datum wählen).",
+        ),
+        Lang::En => (
+            "Route Network 1935–1937",
+            "Click any airport on the map to explore direct connections.",
+            "Europe",
+            "Transatlantic (Zeppelin)",
+            "Select an airport on the map",
+            "Direct connections on",
+            "Other seasonal direct destinations",
+            "Search flights →",
+            "Departures",
+            "No direct departures on this date (see seasonal destinations or try another date).",
+        ),
+    };
+
+    let mut out = String::with_capacity(16384);
+    let _ = write!(
+        out,
+        r#"<div class="card netmap-card"><div class="netmap-header"><div><h3 class="netmap-title">{}</h3><p class="netmap-sub">{}</p></div><div class="netmap-views"><button type="button" class="pill-btn{}" onclick="setMapView('europe')">{}</button><button type="button" class="pill-btn{}" onclick="setMapView('atlantic')">{}</button></div></div>"#,
+        title,
+        subtitle,
+        if !is_atlantic { " active-pill" } else { "" },
+        btn_eu,
+        if is_atlantic { " active-pill" } else { "" },
+        btn_atl,
+    );
+
+    // SVG Map
+    let _ = write!(
+        out,
+        r##"<div class="netmap-svg-wrap"><svg class="netmap-svg" viewBox="0 0 900 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{}"><rect width="900" height="460" rx="6" fill="#ebe2ce"/>"##,
+        title
+    );
+
+    // Graticule grid
+    let (lat_step, lon_step) = if is_atlantic { (15.0, 20.0) } else { (5.0, 5.0) };
+    let mut lat = (min_lat / lat_step).ceil() * lat_step;
+    while lat < max_lat {
+        let (_, y) = proj(lat, min_lon);
+        let _ = write!(
+            out,
+            r##"<line x1="0" y1="{:.1}" x2="900" y2="{:.1}" stroke="#dfd3ba" stroke-width="1"/>"##,
+            y, y
+        );
+        lat += lat_step;
+    }
+    let mut lon = (min_lon / lon_step).ceil() * lon_step;
+    while lon < max_lon {
+        let (x, _) = proj(min_lat, lon);
+        let _ = write!(
+            out,
+            r##"<line x1="{:.1}" y1="0" x2="{:.1}" y2="460" stroke="#dfd3ba" stroke-width="1"/>"##,
+            x, x
+        );
+        lon += lon_step;
+    }
+
+    // Draw background route edges
+    for &(a_idx, b_idx, is_zep) in &all_edges {
+        let a = &sched.airports[a_idx];
+        let b = &sched.airports[b_idx];
+        if !in_bounds(a.lat, a.lon) || !in_bounds(b.lat, b.lon) {
+            continue;
+        }
+        let (x1, y1) = proj(a.lat, a.lon);
+        let (x2, y2) = proj(b.lat, b.lon);
+        let stroke = if is_zep { "#d4b46a" } else { "#cbbda3" };
+        let dash = if is_zep { r#" stroke-dasharray="5,4""# } else { "" };
+        let _ = write!(
+            out,
+            r##"<line x1="{:.1}" y1="{:.1}" x2="{:.1}" y2="{:.1}" stroke="{}" stroke-width="1.2"{} opacity="0.75"/>"##,
+            x1, y1, x2, y2, stroke, dash
+        );
+    }
+
+    // Draw highlighted edges from selected airport
+    if let Some(sel) = selected_idx {
+        let origin = &sched.airports[sel];
+        if in_bounds(origin.lat, origin.lon) {
+            let (x1, y1) = proj(origin.lat, origin.lon);
+            // Seasonal (dashed muted crimson)
+            for &(d_idx, is_zep) in &seasonal_dests {
+                let d = &sched.airports[d_idx];
+                if !in_bounds(d.lat, d.lon) {
+                    continue;
+                }
+                let (x2, y2) = proj(d.lat, d.lon);
+                let color = if is_zep { "#c68b28" } else { "#a82828" };
+                let _ = write!(
+                    out,
+                    r##"<line x1="{:.1}" y1="{:.1}" x2="{:.1}" y2="{:.1}" stroke="{}" stroke-width="1.8" stroke-dasharray="4,4" opacity="0.55"/>"##,
+                    x1, y1, x2, y2, color
+                );
+            }
+            // Active on selected date (solid bold)
+            for &d_idx in &selected_dests {
+                let d = &sched.airports[d_idx];
+                if !in_bounds(d.lat, d.lon) {
+                    continue;
+                }
+                let (x2, y2) = proj(d.lat, d.lon);
+                let color = if selected_zep_dests.contains(&d_idx) {
+                    "#c68b28"
+                } else {
+                    "#a82828"
+                };
+                let _ = write!(
+                    out,
+                    r##"<line x1="{:.1}" y1="{:.1}" x2="{:.1}" y2="{:.1}" stroke="{}" stroke-width="2.6" stroke-linecap="round"/>"##,
+                    x1, y1, x2, y2, color
+                );
+            }
+        }
+    }
+
+    // Major hubs that always show labels when nothing is selected
+    const MAJOR_HUBS: [&str; 19] = [
+        "EDDI", "EGCR", "LFPB", "EHAM", "EDDF", "EDDM", "LIRU", "LOXA", "EKCH", "ESSB", "UUMU",
+        "LEMD", "EPWA", "LSMD", "EDDH", "EDDK", "LGTS", "KNEL", "SBSC",
+    ];
+    let seasonal_set: HashSet<usize> = seasonal_dests.iter().map(|&(idx, _)| idx).collect();
+
+    // Draw clickable airport nodes
+    for (i, a) in sched.airports.iter().enumerate() {
+        if !sched.active_airports[i] || !in_bounds(a.lat, a.lon) {
+            continue;
+        }
+        let (x, y) = proj(a.lat, a.lon);
+        let is_sel = selected_idx == Some(i);
+        let is_conn = selected_dests.contains(&i);
+        let is_seas = seasonal_set.contains(&i);
+        let is_hub = MAJOR_HUBS.contains(&a.icao.as_str());
+
+        let (r, fill, stroke_w) = if is_sel {
+            (7.5, "#14273d", 2.5)
+        } else if is_conn {
+            (5.5, "#a82828", 1.8)
+        } else if is_seas {
+            (4.8, "#c68b28", 1.5)
+        } else if is_hub {
+            (4.5, "#14273d", 1.4)
+        } else {
+            (3.4, "#4b5a6b", 1.1)
+        };
+
+        let _ = write!(
+            out,
+            r##"<g class="map-node" onclick="selectMapAirport('{}')"><title>{} ({})</title><circle cx="{:.1}" cy="{:.1}" r="11" fill="transparent"/><circle cx="{:.1}" cy="{:.1}" r="{:.1}" fill="{}" stroke="#fffdf8" stroke-width="{:.1}"/>"##,
+            escape_html(&a.icao),
+            escape_html(&a.display_name()),
+            escape_html(&a.icao),
+            x, y, x, y, r, fill, stroke_w
+        );
+
+        let show_label = is_sel || is_conn || (selected_idx.is_none() && is_hub);
+        if show_label {
+            let anchor = if x < 60.0 {
+                "start"
+            } else if x > W - 60.0 {
+                "end"
+            } else {
+                "middle"
+            };
+            let dy = if y < 22.0 { 16.0 } else { -10.0 };
+            let weight = if is_sel { "800" } else { "700" };
+            let fsize = if is_sel { "12" } else { "10.5" };
+            let _ = write!(
+                out,
+                r##"<text x="{:.1}" y="{:.1}" text-anchor="{}" font-size="{}" font-weight="{}" fill="#14273d" stroke="#ebe2ce" stroke-width="3" paint-order="stroke" font-family="sans-serif">{}</text>"##,
+                x,
+                y + dy,
+                anchor,
+                fsize,
+                weight,
+                escape_html(&a.name)
+            );
+        }
+        out.push_str("</g>");
+    }
+
+    out.push_str("</svg></div>");
+
+    // Selected Airport Connections Panel
+    if let Some(sel) = selected_idx {
+        let origin = &sched.airports[sel];
+        let _ = write!(
+            out,
+            r#"<div class="netmap-panel"><div class="netmap-panel-head"><div><strong>{} ({})</strong> <span class="mono" style="color:var(--muted); font-size:0.82rem;">· {} {}</span></div><div style="display:flex; gap:0.4rem;"><button type="button" class="pill-btn" onclick="openDepartures('{}','{}')">{}</button><button type="button" class="pill-btn" onclick="selectMapAirport('')">✕</button></div></div>"#,
+            escape_html(&origin.display_name()),
+            escape_html(&origin.icao),
+            lbl_direct_on,
+            escape_html(&format_display_date(day, lang)),
+            escape_html(&origin.icao),
+            clean_date,
+            btn_departures,
+        );
+
+        if day_flights_by_dest.is_empty() {
+            let _ = write!(
+                out,
+                r#"<p style="margin:0.5rem 0; font-size:0.86rem; color:var(--muted);">{}</p>"#,
+                lbl_no_day_flights
+            );
+        } else {
+            out.push_str(r#"<div class="netmap-conns">"#);
+            for (d_idx, flist) in &day_flights_by_dest {
+                let dest = &sched.airports[*d_idx];
+                let times: Vec<String> = flist
+                    .iter()
+                    .take(4)
+                    .map(|f| unix_to_local_hhmm(f.dep_utc, origin.utc_offset(f.dep_utc)))
+                    .collect();
+                let mut codes: Vec<String> = Vec::new();
+                for f in flist {
+                    let c = f.display_code();
+                    if !codes.contains(&c) {
+                        codes.push(c);
+                    }
+                }
+                let is_zep = flist.iter().any(|f| f.carrier == "DZR");
+                let badge_cls = if is_zep { "flight-badge zeppelin mono" } else { "flight-badge mono" };
+                let _ = write!(
+                    out,
+                    r#"<button type="button" class="netmap-conn-btn" onclick="quickSearch('{}','{}','{}')"><div class="netmap-conn-top"><strong>{}</strong> <span class="mono" style="color:var(--muted);">{}</span></div><div class="netmap-conn-meta"><span class="{}">{}</span> <span class="mono">{}</span></div><div class="netmap-conn-cta">{}</div></button>"#,
+                    escape_html(&origin.icao),
+                    escape_html(&dest.icao),
+                    clean_date,
+                    escape_html(&dest.short_name()),
+                    escape_html(&dest.icao),
+                    badge_cls,
+                    escape_html(&codes.join(", ")),
+                    times.join(" · "),
+                    btn_search_route,
+                );
+            }
+            out.push_str("</div>");
+        }
+
+        if !seasonal_dests.is_empty() {
+            let _ = write!(
+                out,
+                r#"<div class="netmap-seasonal"><span class="netmap-seasonal-lbl">{}:</span> "#,
+                lbl_seasonal_only
+            );
+            for (d_idx, is_zep) in &seasonal_dests {
+                let dest = &sched.airports[*d_idx];
+                let cls = if *is_zep { "pill-btn zep-pill" } else { "pill-btn" };
+                let _ = write!(
+                    out,
+                    r#"<button type="button" class="{}" onclick="quickSearch('{}','{}','{}')">{} ({})</button> "#,
+                    cls,
+                    escape_html(&origin.icao),
+                    escape_html(&dest.icao),
+                    clean_date,
+                    escape_html(&dest.short_name()),
+                    escape_html(&dest.icao),
+                );
+            }
+            out.push_str("</div>");
+        }
+        out.push_str("</div>");
+    } else {
+        let _ = write!(
+            out,
+            r#"<div class="netmap-hint">{}</div>"#,
+            hint_click
+        );
+    }
+
+    out.push_str("</div>");
+    out
+}

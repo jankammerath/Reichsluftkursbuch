@@ -3,6 +3,8 @@ let wasm = null;
 let wasmMeta = null;
 let currentTab = "search";
 let hasSearched = false;
+let mapSelectedIcao = "";
+let mapView = "europe";
 let currentLang = detectInitialLanguage();
 
 const encoder = new TextEncoder();
@@ -43,6 +45,7 @@ const I18N = {
     optSortDuration: "Shortest duration",
     optSortPrice: "Lowest fare",
     optSortStops: "Fewest stops",
+    btnReset: "Reset",
     btnSearch: "Search flights",
     welcomeTitle: "Welcome to the Digital Reichsluftkursbuch",
     welcomeText: 'Select an origin, destination, and date between <strong class="mono">1935-10-06</strong> and <strong class="mono">1937-05-03</strong>.',
@@ -106,6 +109,7 @@ const I18N = {
     optSortDuration: "Kürzeste Flugzeit",
     optSortPrice: "Günstigster Preis",
     optSortStops: "Wenigste Stopps",
+    btnReset: "Zurücksetzen",
     btnSearch: "Flüge suchen",
     welcomeTitle: "Willkommen beim digitalen Reichsluftkursbuch",
     welcomeText: 'Wählen Sie Abflug- und Zielflughafen sowie ein Datum zwischen <strong class="mono">1935-10-06</strong> und <strong class="mono">1937-05-03</strong>.',
@@ -205,8 +209,9 @@ window.setLanguage = function (lang) {
   applyTranslations();
 
   if (!wasm) return;
-  if (currentTab === "search" && hasSearched) {
-    runSearch(false);
+  if (currentTab === "search") {
+    if (hasSearched) runSearch(false);
+    else renderNetworkMap();
   } else if (currentTab === "departures") {
     loadDepartures();
   } else if (currentTab === "airports") {
@@ -285,8 +290,62 @@ function applyUrlParams() {
 
   if (params.has("from") && params.has("to") && params.has("date")) {
     runSearch(false);
+  } else {
+    showHomeView();
   }
 }
+
+function showHomeView() {
+  hasSearched = false;
+  const home = document.getElementById("home-view");
+  const res = document.getElementById("results");
+  if (home) home.hidden = false;
+  if (res) {
+    res.hidden = true;
+    res.innerHTML = "";
+  }
+  renderNetworkMap();
+}
+
+window.resetSearch = function () {
+  switchTab("search");
+  mapSelectedIcao = "";
+  document.getElementById("from").value = "EDDI";
+  document.getElementById("to").value = "EGCR";
+  document.getElementById("date").value = "1936-08-05";
+  document.getElementById("returnDate").value = "";
+  document.getElementById("maxStops").value = "9";
+  document.getElementById("sort").value = "duration";
+  syncDateDisplays();
+  if (window.location.search) {
+    window.history.pushState({}, "", window.location.pathname);
+  }
+  showHomeView();
+};
+
+function renderNetworkMap() {
+  if (!wasm) return;
+  const container = document.getElementById("network-map");
+  if (!container) return;
+  const date = document.getElementById("date")?.value || "1936-08-05";
+  const qs = new URLSearchParams({
+    selected: mapSelectedIcao,
+    date,
+    view: mapView,
+    lang: currentLang,
+  }).toString();
+  container.innerHTML = callWasmStr(wasm.network_map_html, qs);
+}
+
+window.selectMapAirport = function (icao) {
+  mapSelectedIcao = mapSelectedIcao === icao ? "" : icao;
+  renderNetworkMap();
+};
+
+window.setMapView = function (view) {
+  mapView = view === "atlantic" ? "atlantic" : "europe";
+  renderNetworkMap();
+};
 
 window.addEventListener("popstate", () => {
   if (wasm) applyUrlParams();
@@ -335,6 +394,10 @@ window.quickSearch = function (from, to, date) {
 window.runSearch = function (pushUrl) {
   if (!wasm) return;
   hasSearched = true;
+  const home = document.getElementById("home-view");
+  const res = document.getElementById("results");
+  if (home) home.hidden = true;
+  if (res) res.hidden = false;
   const params = new URLSearchParams({
     from: document.getElementById("from").value,
     to: document.getElementById("to").value,
@@ -344,7 +407,7 @@ window.runSearch = function (pushUrl) {
     sort: document.getElementById("sort").value,
     lang: currentLang,
   });
-  document.getElementById("results").innerHTML = callWasmStr(wasm.search_html, params.toString());
+  res.innerHTML = callWasmStr(wasm.search_html, params.toString());
   if (pushUrl) {
     params.delete("lang");
     const url = `${window.location.pathname}?${params.toString()}`;

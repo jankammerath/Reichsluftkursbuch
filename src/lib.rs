@@ -141,6 +141,18 @@ pub unsafe extern "C" fn airports_rows_html(ptr: *const u8, len: usize) -> u64 {
     return_string(html)
 }
 
+#[no_mangle]
+pub unsafe extern "C" fn network_map_html(ptr: *const u8, len: usize) -> u64 {
+    let qs = read_str(ptr, len);
+    let params = parse_query(qs);
+    let selected = params.get("selected").map(|s| s.as_str()).unwrap_or("");
+    let date = params.get("date").map(|s| s.as_str()).unwrap_or("1936-08-05");
+    let view = params.get("view").map(|s| s.as_str()).unwrap_or("europe");
+    let lang = Lang::from_code(params.get("lang").map(|s| s.as_str()).unwrap_or("en"));
+    let html = render::render_network_map_html(get_schedule(), selected, date, view, lang);
+    return_string(html)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -275,6 +287,20 @@ mod tests {
         assert!(ap_en.contains("EDWR"));
         assert!(ap_en.contains("Departures"));
         assert!(ap_en.contains("<!--COUNT:1-->"));
+    }
+
+    #[test]
+    fn test_network_map_interactive() {
+        let s = get_schedule();
+        let eu = render::render_network_map_html(s, "EDDF", "1936-08-05", "europe", Lang::En);
+        assert!(eu.contains("selectMapAirport('EDDF')"));
+        assert!(eu.contains("Frankfurt (Rhein-Main)"));
+        assert!(eu.contains("DZR LZ129"));
+        assert!(eu.contains("Lakehurst"));
+
+        let atl = render::render_network_map_html(s, "KNEL", "1936-08-05", "atlantic", Lang::De);
+        assert!(atl.contains("Transatlantik (Zeppelin)"));
+        assert!(atl.contains("Lakehurst"));
     }
 
     #[test]

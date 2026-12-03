@@ -23,12 +23,12 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <div class="brand">
+      <a href="./" class="brand brand-link" onclick="event.preventDefault(); resetSearch();" title="Home / Reset search">
         <div>
           <h1>Reichsluftkursbuch</h1>
           <p class="brand-sub" data-i18n="brandSub">Historic Flight Timetable &amp; Fare Guide (1935–1937)</p>
         </div>
-      </div>
+      </a>
       <div class="header-stats">
         <span class="stat-pill"><strong id="stat-airports">–</strong> <span data-i18n="statAirports">Airports</span></span>
         <span class="stat-pill"><strong id="stat-flights" class="mono">–</strong> <span data-i18n="statFlights">Flights</span></span>
@@ -134,12 +134,13 @@
               </select>
             </div>
 
+            <button type="button" class="btn-secondary" onclick="resetSearch()" data-i18n="btnReset">Reset</button>
             <button type="submit" class="btn-primary" data-i18n="btnSearch">Search flights</button>
           </div>
         </div>
       </form>
 
-      <div id="results">
+      <div id="home-view">
         <div class="card empty-state" id="welcome-card">
           <h3 data-i18n="welcomeTitle">Welcome to the Digital Reichsluftkursbuch</h3>
           <p data-i18n-html="welcomeText">Select an origin, destination, and date between <strong class="mono">1935-10-06</strong> and <strong class="mono">1937-05-03</strong>.</p>
@@ -152,7 +153,10 @@
             <button type="button" class="btn-secondary" onclick="quickSearch('EDDI','ESSB','1936-08-05')" data-i18n="quickSto">Berlin → Stockholm (Olympics 36)</button>
           </div>
         </div>
+        <div id="network-map"></div>
       </div>
+
+      <div id="results" hidden></div>
     </section>
 
     <!-- TAB 2: DEPARTURES BOARD -->
