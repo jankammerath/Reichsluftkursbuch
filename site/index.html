@@ -81,13 +81,21 @@
           </div>
 
           <div class="field">
-            <label for="date" data-i18n="lblDate">Outbound</label>
-            <input type="date" name="date" id="date" value="1936-08-05" min="1935-10-06" max="1937-05-03" required>
+            <label for="date-btn" data-i18n="lblDate">Outbound</label>
+            <input type="hidden" name="date" id="date" value="1936-08-05">
+            <button type="button" class="date-trigger" id="date-btn" onclick="openCalendar('range', 'start')">
+              <span id="date-display" class="mono">1936-08-05</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </button>
           </div>
 
           <div class="field">
-            <label for="returnDate" data-i18n="lblReturnDate">Return (optional)</label>
-            <input type="date" name="returnDate" id="returnDate" value="" min="1935-10-06" max="1937-05-03">
+            <label for="returnDate-btn" data-i18n="lblReturnDate">Return (optional)</label>
+            <input type="hidden" name="returnDate" id="returnDate" value="">
+            <button type="button" class="date-trigger" id="returnDate-btn" onclick="openCalendar('range', 'end')">
+              <span id="returnDate-display" class="mono muted-placeholder">—</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </button>
           </div>
         </div>
 
@@ -194,5 +202,27 @@
     <span data-i18n="footer">Digital restoration of historic aviation timetable data (DLH, 1935–1937) for educational and research purposes. Not affiliated with any company operating today.</span>
     · <a href="https://github.com/jankammerath/Reichsluftkursbuch" target="_blank" rel="noopener noreferrer">GitHub</a>
   </footer>
+
+  <!-- Custom Date / Date-Range Calendar Overlay -->
+  <div class="cal-backdrop" id="calendar-modal" hidden onclick="if (event.target === this) closeCalendar();">
+    <div class="cal-dialog" role="dialog" aria-modal="true" aria-labelledby="cal-dialog-title">
+      <div class="cal-top">
+        <div class="cal-title-row">
+          <h3 id="cal-dialog-title" data-i18n="calTitle">Select Travel Dates</h3>
+          <button type="button" class="cal-close" onclick="closeCalendar()" aria-label="Close">✕</button>
+        </div>
+        <div class="cal-summary" id="cal-summary"></div>
+        <div class="cal-jump-row">
+          <select id="cal-month-jump" onchange="jumpCalendarMonth(this.value)" aria-label="Jump to month"></select>
+        </div>
+      </div>
+      <div class="cal-weekdays" id="cal-weekdays"></div>
+      <div class="cal-months" id="cal-months"></div>
+      <div class="cal-footer" id="cal-footer">
+        <button type="button" class="btn-secondary" id="cal-clear-return" onclick="clearCalendarReturn()" data-i18n="calOneWay">One-way only</button>
+        <button type="button" class="btn-primary" id="cal-apply" onclick="applyCalendar()" data-i18n="calApply">Apply</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

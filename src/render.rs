@@ -801,13 +801,12 @@ pub fn render_departures_html(
     let mut out = String::with_capacity(8192);
     let _ = write!(
         out,
-        r#"<div class="card"><form onsubmit="event.preventDefault(); loadDepartures();" style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:end;"><div class="field" style="flex:1; min-width:220px;"><label for="dep-airport">{}</label><select name="airport" id="dep-airport" onchange="loadDepartures()">{}</select></div><div class="field" style="width:180px;"><label for="dep-date">{}</label><input type="date" name="date" id="dep-date" value="{}" min="{}" max="{}" onchange="loadDepartures()"></div><button type="submit" class="btn-primary">{}</button></form></div>"#,
+        r#"<div class="card"><form onsubmit="event.preventDefault(); loadDepartures();" style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:end;"><div class="field" style="flex:1; min-width:220px;"><label for="dep-airport">{}</label><select name="airport" id="dep-airport" onchange="loadDepartures()">{}</select></div><div class="field" style="width:180px;"><label for="dep-date-btn">{}</label><input type="hidden" name="date" id="dep-date" value="{}"><button type="button" class="date-trigger" id="dep-date-btn" onclick="openCalendar('single', 'dep')"><span id="dep-date-display" class="mono">{}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button></div><button type="submit" class="btn-primary">{}</button></form></div>"#,
         lbl_airport,
         render_airport_options(sched, &airport.icao),
         lbl_date,
         clean_date,
-        sched.stats.earliest_date,
-        sched.stats.latest_date,
+        clean_date,
         lbl_refresh,
     );
 

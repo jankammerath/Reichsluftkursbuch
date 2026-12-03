@@ -64,6 +64,13 @@ const I18N = {
     thCoords: "Coordinates",
     footer: "Digital restoration of historic aviation timetable data (DLH, 1935–1937) for educational and research purposes. Not affiliated with any company operating today.",
     wasmError: "Failed to load WebAssembly module:",
+    calTitleRange: "Select Travel Dates",
+    calTitleSingle: "Select Date",
+    calOneWay: "One-way only",
+    calApply: "Apply",
+    calPickReturn: "Optional",
+    calWeekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    calMonths: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   },
   de: {
     pageTitle: "Reichsluftkursbuch 1935–1937 · Historischer Flugplan",
@@ -120,6 +127,13 @@ const I18N = {
     thCoords: "Koordinaten",
     footer: "Digitale Rekonstruktion historischer Luftverkehrsdaten (DLH, 1935–1937) zu Bildungs- und Forschungszwecken. Keine Verbindung zu heute tätigen Unternehmen.",
     wasmError: "Fehler beim Laden des WebAssembly-Moduls:",
+    calTitleRange: "Reisedatum wählen",
+    calTitleSingle: "Datum wählen",
+    calOneWay: "Nur Hinflug",
+    calApply: "Übernehmen",
+    calPickReturn: "Optional",
+    calWeekdays: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+    calMonths: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
   },
 };
 
@@ -179,6 +193,7 @@ function applyTranslations() {
   if (wasmMeta) {
     document.getElementById("stat-flights").textContent = formatNumber(wasmMeta.flightCount, currentLang);
   }
+  syncDateDisplays();
 }
 
 window.setLanguage = function (lang) {
@@ -266,6 +281,7 @@ function applyUrlParams() {
   if (params.has("returnDate")) document.getElementById("returnDate").value = params.get("returnDate");
   if (params.has("maxStops")) document.getElementById("maxStops").value = params.get("maxStops");
   if (params.has("sort")) document.getElementById("sort").value = params.get("sort");
+  syncDateDisplays();
 
   if (params.has("from") && params.has("to") && params.has("date")) {
     runSearch(false);
@@ -294,6 +310,9 @@ window.swapAirports = function () {
 
 window.setDate = function (d) {
   document.getElementById("date").value = d;
+  const ret = document.getElementById("returnDate");
+  if (ret.value && ret.value < d) ret.value = "";
+  syncDateDisplays();
   runSearch(true);
 };
 
@@ -303,6 +322,7 @@ window.quickSearch = function (from, to, date) {
   document.getElementById("to").value = to;
   document.getElementById("date").value = date;
   document.getElementById("returnDate").value = "";
+  syncDateDisplays();
   runSearch(true);
 };
 
@@ -333,6 +353,7 @@ window.openDepartures = function (airport, date) {
   const dt = date || (document.getElementById("dep-date")?.value || "1936-08-05");
   const qs = new URLSearchParams({ airport: ap, date: dt, lang: currentLang }).toString();
   document.getElementById("departures-panel").innerHTML = callWasmStr(wasm.departures_html, qs);
+  syncDateDisplays();
 };
 
 window.loadDepartures = function () {
@@ -357,5 +378,216 @@ window.filterAirports = function () {
   }
   document.getElementById("airports-tbody").innerHTML = html;
 };
+
+// --- Custom Date / Date-Range Calendar Dialog (1935-10-06 to 1937-05-03) ---
+const CAL_MIN = "1935-10-06";
+const CAL_MAX = "1937-05-03";
+const CAL_MONTHS_LIST = [];
+for (let y = 1935, m = 10; y < 1937 || (y === 1937 && m <= 5); ) {
+  CAL_MONTHS_LIST.push([y, m]);
+  m++;
+  if (m > 12) {
+    m = 1;
+    y++;
+  }
+}
+
+let calState = {
+  mode: "range", // "range" | "single"
+  activeField: "start", // "start" | "end" | "dep"
+  start: "1936-08-05",
+  end: "",
+};
+
+function formatShortDate(iso) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  if (currentLang === "de") {
+    return `${String(d).padStart(2, "0")}.${String(m).padStart(2, "0")}.${y}`;
+  }
+  const monthsShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${d} ${monthsShort[m - 1]} ${y}`;
+}
+
+function syncDateDisplays() {
+  const dict = I18N[currentLang] || I18N.en;
+  const dVal = document.getElementById("date")?.value || "";
+  const dEl = document.getElementById("date-display");
+  if (dEl) dEl.textContent = formatShortDate(dVal) || "—";
+
+  const rVal = document.getElementById("returnDate")?.value || "";
+  const rEl = document.getElementById("returnDate-display");
+  if (rEl) {
+    if (rVal) {
+      rEl.textContent = formatShortDate(rVal);
+      rEl.classList.remove("muted-placeholder");
+    } else {
+      rEl.textContent = dict.calPickReturn;
+      rEl.classList.add("muted-placeholder");
+    }
+  }
+
+  const depVal = document.getElementById("dep-date")?.value || "";
+  const depEl = document.getElementById("dep-date-display");
+  if (depEl && depVal) depEl.textContent = formatShortDate(depVal);
+}
+
+window.openCalendar = function (mode, focusField) {
+  calState.mode = mode;
+  calState.activeField = focusField || (mode === "single" ? "dep" : "start");
+  if (mode === "single") {
+    calState.start = document.getElementById("dep-date")?.value || "1936-08-05";
+    calState.end = "";
+  } else {
+    calState.start = document.getElementById("date")?.value || "1936-08-05";
+    calState.end = document.getElementById("returnDate")?.value || "";
+  }
+
+  renderCalendar();
+  const modal = document.getElementById("calendar-modal");
+  modal.hidden = false;
+  document.body.style.overflow = "hidden";
+
+  // Scroll to active month
+  const targetIso = calState.activeField === "end" && calState.end ? calState.end : calState.start;
+  const ym = targetIso.slice(0, 7);
+  const jump = document.getElementById("cal-month-jump");
+  if (jump) jump.value = ym;
+  requestAnimationFrame(() => {
+    const el = document.getElementById("cal-m-" + ym);
+    if (el) el.scrollIntoView({ block: "start" });
+  });
+};
+
+window.closeCalendar = function () {
+  const modal = document.getElementById("calendar-modal");
+  if (modal) modal.hidden = true;
+  document.body.style.overflow = "";
+};
+
+window.jumpCalendarMonth = function (ym) {
+  const el = document.getElementById("cal-m-" + ym);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+window.clearCalendarReturn = function () {
+  calState.end = "";
+  calState.activeField = "end";
+  renderCalendar();
+};
+
+window.selectCalDay = function (iso) {
+  if (calState.mode === "single") {
+    const depInput = document.getElementById("dep-date");
+    if (depInput) depInput.value = iso;
+    syncDateDisplays();
+    closeCalendar();
+    loadDepartures();
+    return;
+  }
+
+  if (calState.activeField === "start" || !calState.start || iso < calState.start) {
+    calState.start = iso;
+    if (calState.end && calState.end < calState.start) {
+      calState.end = "";
+    }
+    calState.activeField = "end";
+  } else {
+    if (iso === calState.start) {
+      calState.end = "";
+    } else {
+      calState.end = iso;
+    }
+    calState.activeField = "start";
+  }
+  renderCalendar();
+};
+
+window.applyCalendar = function () {
+  if (calState.mode === "range") {
+    document.getElementById("date").value = calState.start;
+    document.getElementById("returnDate").value = calState.end;
+    syncDateDisplays();
+    closeCalendar();
+    if (hasSearched) runSearch(true);
+  } else {
+    closeCalendar();
+  }
+};
+
+function renderCalendar() {
+  const dict = I18N[currentLang] || I18N.en;
+  document.getElementById("cal-dialog-title").textContent =
+    calState.mode === "single" ? dict.calTitleSingle : dict.calTitleRange;
+
+  // Summary pills (only in range mode)
+  const summary = document.getElementById("cal-summary");
+  const footer = document.getElementById("cal-footer");
+  if (calState.mode === "range") {
+    summary.style.display = "flex";
+    footer.style.display = "flex";
+    summary.innerHTML = `
+      <button type="button" class="cal-pill ${calState.activeField === "start" ? "active" : ""}" onclick="calState.activeField='start'; renderCalendar();">
+        ${dict.lblDate}
+        <strong class="mono">${formatShortDate(calState.start)}</strong>
+      </button>
+      <button type="button" class="cal-pill ${calState.activeField === "end" ? "active" : ""}" onclick="calState.activeField='end'; renderCalendar();">
+        ${dict.lblReturnDate}
+        <strong class="mono">${calState.end ? formatShortDate(calState.end) : dict.calPickReturn}</strong>
+      </button>
+    `;
+  } else {
+    summary.style.display = "none";
+    footer.style.display = "none";
+  }
+
+  // Month jump dropdown
+  const jump = document.getElementById("cal-month-jump");
+  const prevJump = jump.value;
+  jump.innerHTML = CAL_MONTHS_LIST.map(([y, m]) => {
+    const ym = `${y}-${String(m).padStart(2, "0")}`;
+    return `<option value="${ym}">${dict.calMonths[m - 1]} ${y}</option>`;
+  }).join("");
+  if (prevJump) jump.value = prevJump;
+
+  // Weekday header (Monday -> Sunday)
+  document.getElementById("cal-weekdays").innerHTML = dict.calWeekdays
+    .map((d) => `<div>${d}</div>`)
+    .join("");
+
+  // Month grids
+  const minIso = wasmMeta?.earliestDate || CAL_MIN;
+  const maxIso = wasmMeta?.latestDate || CAL_MAX;
+  let html = "";
+  for (const [y, m] of CAL_MONTHS_LIST) {
+    const ym = `${y}-${String(m).padStart(2, "0")}`;
+    const firstDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // 0=Mon..6=Sun
+    const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+
+    html += `<div class="cal-month" id="cal-m-${ym}"><div class="cal-month-title">${dict.calMonths[m - 1]} ${y}</div><div class="cal-grid">`;
+    for (let i = 0; i < firstDow; i++) {
+      html += `<div class="cal-empty"></div>`;
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${ym}-${String(d).padStart(2, "0")}`;
+      const disabled = iso < minIso || iso > maxIso;
+      const isStart = iso === calState.start;
+      const isEnd = calState.end && iso === calState.end;
+      const inRange = calState.end && iso > calState.start && iso < calState.end;
+      let cls = "cal-day";
+      if (isStart || isEnd) cls += " selected";
+      else if (inRange) cls += " in-range";
+      html += `<button type="button" class="${cls}" ${disabled ? "disabled" : `onclick="selectCalDay('${iso}')"`}>${d}</button>`;
+    }
+    html += `</div></div>`;
+  }
+  document.getElementById("cal-months").innerHTML = html;
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !document.getElementById("calendar-modal")?.hidden) {
+    closeCalendar();
+  }
+});
 
 document.addEventListener("DOMContentLoaded", initWasm);
