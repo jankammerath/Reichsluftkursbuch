@@ -68,7 +68,12 @@
             <select name="from" id="from" required></select>
           </div>
 
-          <button type="button" class="swap-btn" id="swap-btn" title="Swap origin and destination" onclick="swapAirports()">⇄</button>
+          <button type="button" class="swap-btn" id="swap-btn" title="Swap origin and destination" aria-label="Swap origin and destination" onclick="swapAirports()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 8h15m0 0-4-4m4 4-4 4"/>
+              <path d="M20 16H5m0 0 4-4m-4 4 4 4"/>
+            </svg>
+          </button>
 
           <div class="field">
             <label for="to" data-i18n="lblTo">Destination (To)</label>

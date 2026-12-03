@@ -280,16 +280,21 @@ body {
 .swap-btn {
   height: 39px;
   width: 39px;
+  padding: 0;
+  line-height: 0;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--surface-alt);
   color: var(--navy);
-  font-size: 1.05rem;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   transition: transform 0.15s, background 0.15s;
+}
+
+.swap-btn svg {
+  display: block;
 }
 
 .swap-btn:hover {
