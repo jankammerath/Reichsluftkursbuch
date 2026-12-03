@@ -511,6 +511,7 @@ body {
   padding: 0.1rem 0.42rem;
   border-radius: 4px;
   letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 
 .flight-badge.zeppelin {
@@ -989,6 +990,97 @@ table.timetable tbody tr:hover {
     grid-row: 3 / span 2;
     text-align: right;
     align-self: center;
+  }
+
+  /* Mobile card layout for Departures & Arrivals Board */
+  #panel-departures form .field {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  #panel-departures form .btn-primary {
+    width: 100%;
+  }
+  #panel-departures table.timetable thead {
+    display: none;
+  }
+  #panel-departures table.timetable,
+  #panel-departures table.timetable tbody {
+    display: block;
+    width: 100%;
+  }
+  #panel-departures table.timetable tbody tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.25rem 0.6rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #e6decb;
+    align-items: center;
+  }
+  #panel-departures table.timetable tbody tr:hover {
+    background: transparent;
+  }
+  #panel-departures table.timetable td {
+    padding: 0;
+    border: none;
+    white-space: normal;
+  }
+  /* Col 1: Primary time (Departure or Arrival) */
+  #panel-departures table.timetable td:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 1rem;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  /* Col 2: Route badge (DLH 11) */
+  #panel-departures table.timetable td:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+    white-space: nowrap;
+  }
+  /* Col 4: Other-end local time */
+  #panel-departures table.timetable td:nth-child(4) {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+    font-size: 0.84rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  #departures-panel > .card:nth-of-type(2) table.timetable td:nth-child(4)::before {
+    content: "→ ";
+  }
+  #departures-panel > .card:nth-of-type(3) table.timetable td:nth-child(4)::before {
+    content: "← ";
+  }
+  /* Col 3: Destination or Origin city */
+  #panel-departures table.timetable td:nth-child(3) {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    font-size: 0.92rem;
+  }
+  /* Col 5 & 6: Duration and Distance */
+  #panel-departures table.timetable td:nth-child(5) {
+    grid-column: 1;
+    grid-row: 3;
+    font-size: 0.76rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  #panel-departures table.timetable td:nth-child(6) {
+    grid-column: 2;
+    grid-row: 3;
+    font-size: 0.76rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  /* Col 7: Search button (Departures table only) */
+  #panel-departures table.timetable td:nth-child(7) {
+    grid-column: 3;
+    grid-row: 2 / span 2;
+    text-align: right;
+    align-self: center;
+    white-space: nowrap;
   }
 }
 
