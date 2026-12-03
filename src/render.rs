@@ -849,7 +849,7 @@ fn render_route_svg(sched: &FlightSchedule, flights: &[Flight], lang: Lang) -> S
         let dy = if y < 22.0 { 15.0 } else { -9.0 };
         let _ = write!(
             b,
-            r##"<text x="{:.1}" y="{:.1}" text-anchor="{}" font-size="10" font-weight="700" fill="#14273d" stroke="#efe7d6" stroke-width="2.6" paint-order="stroke" font-family="sans-serif">{}</text>"##,
+            r##"<text x="{:.1}" y="{:.1}" text-anchor="{}" font-size="10" font-weight="700" fill="#14273d" stroke="#efe7d6" stroke-width="2.6" paint-order="stroke" font-family="'DIN 1451', sans-serif">{}</text>"##,
             x + dx,
             y + dy,
             anchor,
@@ -1400,7 +1400,7 @@ pub fn render_network_map_html(
             let fsize = if is_sel { "12" } else { "10.5" };
             let _ = write!(
                 out,
-                r##"<text x="{:.1}" y="{:.1}" text-anchor="{}" font-size="{}" font-weight="{}" fill="#14273d" stroke="#ebe2ce" stroke-width="3" paint-order="stroke" font-family="sans-serif">{}</text>"##,
+                r##"<text x="{:.1}" y="{:.1}" text-anchor="{}" font-size="{}" font-weight="{}" fill="#14273d" stroke="#ebe2ce" stroke-width="3" paint-order="stroke" font-family="'DIN 1451', sans-serif">{}</text>"##,
                 x,
                 y + dy,
                 anchor,

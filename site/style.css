@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "DIN 1451";
+  src: url("fonts/D-DIN.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DIN 1451";
+  src: url("fonts/D-DIN-Bold.woff2") format("woff2");
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #f4efe4;
   --surface: #fffdf8;
@@ -23,7 +39,7 @@
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "DIN 1451", "DIN Alternate", "Bahnschrift", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   background: var(--bg);
   color: var(--ink);
   line-height: 1.5;
@@ -33,8 +49,9 @@ body {
 }
 
 .mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: "DIN 1451", "DIN Alternate", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
 }
 
 /* Header */
@@ -595,7 +612,7 @@ body {
   right: 0;
   background: var(--navy);
   color: #fffdf8;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "DIN 1451", "DIN Alternate", "Bahnschrift", -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.3;
@@ -1828,18 +1845,153 @@ table.timetable tbody tr:hover {
   margin-top: 0.1rem;
 }
 
+@page {
+  size: auto;
+  margin: 12mm 14mm;
+}
+
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   .nav-bar,
   #search-form,
+  .header-stats,
   .overview-actions,
-  .site-footer {
+  .selection-bar,
+  .cal-backdrop,
+  .site-footer,
+  .itin-details summary,
+  .select-wrap,
+  .price-tip::after {
     display: none !important;
   }
+
   body {
     background: #fff;
+    color: #111;
+    font-size: 10pt;
+    line-height: 1.4;
   }
+
+  .site-header {
+    background: #fff !important;
+    color: var(--navy) !important;
+    border-bottom: 2.5px solid var(--gold);
+    padding: 0 0 0.65rem 0;
+    margin-bottom: 0.85rem;
+  }
+
+  .brand h1 {
+    font-size: 1.35rem;
+    color: var(--navy) !important;
+  }
+
+  .brand-sub {
+    color: var(--muted) !important;
+  }
+
+  .container {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
   .card,
+  .overview-card {
+    box-shadow: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    background: #fff;
+  }
+
+  .overview-header {
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.8rem;
+    border-bottom: 1.5px solid var(--navy);
+  }
+
+  .overview-section-label {
+    margin-top: 0.85rem !important;
+    margin-bottom: 0.4rem;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
   .itin-card {
     box-shadow: none;
+    border: 1px solid #c9bfa9;
+    border-left: 3.5px solid var(--navy);
+    margin-bottom: 0.75rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .itin-summary {
+    padding: 0.7rem 0.9rem;
+    grid-template-columns: 1fr auto;
+  }
+
+  .price-box {
+    border-left: 1px dashed #c9bfa9;
+    border-top: none;
+    padding-left: 0.9rem;
+    padding-top: 0;
+    text-align: right;
+  }
+
+  .price-tip {
+    border-bottom: none;
+  }
+
+  .itin-details {
+    background: #fcfaf4;
+    border-top: 1px solid #dfd6c3;
+  }
+
+  .details-body {
+    padding: 0.7rem 0.9rem;
+    grid-template-columns: 1fr 230px;
+    gap: 0.9rem;
+    border-top: none;
+  }
+
+  .leg-row {
+    padding: 0.45rem 0.65rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .layover-row {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .map-box {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .overview-fare-box {
+    margin-top: 0.9rem;
+    padding: 0.75rem 1rem;
+    background: #faf6ec;
+    border: 1px solid #c9bfa9;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .overview-card::after {
+    content: "luftkursbuch.de · Reichsluftkursbuch 1935–1937";
+    display: block;
+    margin-top: 1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #ddd;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
   }
 }
