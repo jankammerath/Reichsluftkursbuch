@@ -305,7 +305,7 @@ pub fn render_search_html(
         };
         let _ = write!(
             out,
-            r#"<div class="results-header" style="margin-top: 2rem; padding-top: 1.25rem; border-top: 2px solid var(--border);"><div><h2 class="results-title">{}: {} ({}) → {} ({})</h2><div class="results-meta">{} · {}</div></div></div>"#,
+            r#"<div class="results-header" style="margin-top: 2rem; padding-top: 1.25rem; border-top: 2px solid var(--border);"><div><h2 class="results-title">{}: {} ({}) → {} ({})</h2><div class="results-meta">{} · {}</div></div><div class="day-nav">"#,
             ret_prefix,
             escape_html(&dest.short_name()),
             escape_html(&dest.icao),
@@ -314,6 +314,23 @@ pub fn render_search_html(
             escape_html(&format_display_date(rd, lang)),
             rcount_label,
         );
+        if rd - 1 >= day && rd - 1 >= sched.stats.earliest_days {
+            let prev = format_date(rd - 1);
+            let _ = write!(
+                out,
+                r#"<button type="button" class="btn-secondary" onclick="setReturnDate('{}')">← {}</button>"#,
+                prev, prev
+            );
+        }
+        if rd + 1 <= sched.stats.latest_days {
+            let next = format_date(rd + 1);
+            let _ = write!(
+                out,
+                r#"<button type="button" class="btn-secondary" onclick="setReturnDate('{}')">{} →</button>"#,
+                next, next
+            );
+        }
+        out.push_str("</div></div>");
         if return_itins.is_empty() {
             match lang {
                 Lang::De => {

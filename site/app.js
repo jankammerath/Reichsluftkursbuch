@@ -316,6 +316,12 @@ window.setDate = function (d) {
   runSearch(true);
 };
 
+window.setReturnDate = function (d) {
+  document.getElementById("returnDate").value = d;
+  syncDateDisplays();
+  runSearch(true);
+};
+
 window.quickSearch = function (from, to, date) {
   switchTab("search");
   document.getElementById("from").value = from;
