@@ -5,6 +5,8 @@ let currentTab = "search";
 let hasSearched = false;
 let mapSelectedIcao = "";
 let mapView = "europe";
+let selectedOutboundIdx = null;
+let selectedReturnIdx = null;
 let currentLang = detectInitialLanguage();
 
 const encoder = new TextEncoder();
@@ -74,6 +76,23 @@ const I18N = {
     calPickReturn: "Optional",
     calWeekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     calMonths: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    btnSelect: "Select",
+    btnSelected: "Selected ✓",
+    selOutboundPrompt: "Outbound selected — now select your return flight below ↓",
+    selReturnPrompt: "Return selected — now select your outbound flight above ↑",
+    ovTitle: "Complete Flight Itinerary",
+    ovOutbound: "Outbound Flight",
+    ovReturn: "Return Flight",
+    ovBack: "← Change flights",
+    ovPrint: "Print",
+    ovTotalDist: "Total distance",
+    ovTotalTime: "Total travel time",
+    ovFareSummary: "Fare Summary",
+    ovOutboundFare: "Outbound fare",
+    ovReturnFare: "Return fare (20% discount)",
+    ovTotalFare: "Total fare",
+    ovTodayPrefix: "in today's money",
+    ovForeignNote: "Foreign currency segment(s) not included in RM total",
   },
   de: {
     pageTitle: "Reichsluftkursbuch 1935–1937 · Historischer Flugplan",
@@ -138,6 +157,23 @@ const I18N = {
     calPickReturn: "Optional",
     calWeekdays: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
     calMonths: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+    btnSelect: "Auswählen",
+    btnSelected: "Ausgewählt ✓",
+    selOutboundPrompt: "Hinflug gewählt — bitte wählen Sie nun Ihren Rückflug unten ↓",
+    selReturnPrompt: "Rückflug gewählt — bitte wählen Sie nun Ihren Hinflug oben ↑",
+    ovTitle: "Vollständige Reiseübersicht",
+    ovOutbound: "Hinflug",
+    ovReturn: "Rückflug",
+    ovBack: "← Flüge ändern",
+    ovPrint: "Drucken",
+    ovTotalDist: "Gesamtentfernung",
+    ovTotalTime: "Gesamtreisezeit",
+    ovFareSummary: "Preisübersicht",
+    ovOutboundFare: "Hinflug",
+    ovReturnFare: "Rückflug (20% Ermäßigung)",
+    ovTotalFare: "Gesamtpreis",
+    ovTodayPrefix: "in heutiger Kaufkraft",
+    ovForeignNote: "Auslands-Teilstrecke(n) nicht im RM-Gesamtpreis enthalten",
   },
 };
 
@@ -394,6 +430,8 @@ window.quickSearch = function (from, to, date) {
 window.runSearch = function (pushUrl) {
   if (!wasm) return;
   hasSearched = true;
+  selectedOutboundIdx = null;
+  selectedReturnIdx = null;
   const home = document.getElementById("home-view");
   const res = document.getElementById("results");
   if (home) home.hidden = true;
@@ -413,6 +451,183 @@ window.runSearch = function (pushUrl) {
     const url = `${window.location.pathname}?${params.toString()}`;
     window.history.pushState({}, "", url);
   }
+};
+
+function formatRmJs(val) {
+  if (Math.abs(val - Math.round(val)) < 1e-6) {
+    return `RM ${Math.round(val)}.–`;
+  }
+  const s = `RM ${val.toFixed(2)}`;
+  return currentLang === "de" ? s.replace(".", ",") : s;
+}
+
+function formatModernJs(rm) {
+  const dict = I18N[currentLang] || I18N.en;
+  const eur = Math.round(rm * 5.3);
+  const usd = Math.round(rm * 5.3 * 1.08);
+  return `€ ${formatNumber(eur, currentLang)} ($ ${formatNumber(usd, currentLang)}) ${dict.ovTodayPrefix}`;
+}
+
+function formatDurJs(mins) {
+  if (mins < 60) return `${mins} min`;
+  const h = Math.floor(mins / 60);
+  const m = String(mins % 60).padStart(2, "0");
+  return `${h}h ${m}m`;
+}
+
+window.selectItinerary = function (role, idx) {
+  const dict = I18N[currentLang] || I18N.en;
+  const listEl = document.getElementById("search-results-list");
+  if (!listEl) return;
+  const isRoundTrip = listEl.dataset.roundtrip === "true";
+
+  if (role === "outbound") selectedOutboundIdx = idx;
+  else selectedReturnIdx = idx;
+
+  // Update visual selection state on cards
+  listEl.querySelectorAll(`.itin-card[data-role="${role}"]`).forEach((card) => {
+    const isSel = Number(card.dataset.idx) === idx;
+    card.classList.toggle("is-selected", isSel);
+    const btn = card.querySelector(".btn-select");
+    if (btn) btn.textContent = isSel ? dict.btnSelected : dict.btnSelect;
+  });
+
+  if (!isRoundTrip) {
+    showItineraryOverview();
+    return;
+  }
+
+  if (selectedOutboundIdx !== null && selectedReturnIdx !== null) {
+    showItineraryOverview();
+    return;
+  }
+
+  // Round-trip with only one leg selected so far: show prompt bar & scroll to the other leg
+  const bar = document.getElementById("selection-bar");
+  if (bar) {
+    bar.hidden = false;
+    if (selectedOutboundIdx !== null && selectedReturnIdx === null) {
+      bar.innerHTML = `<span>${dict.selOutboundPrompt}</span>`;
+      const retSec = document.getElementById("return-section");
+      if (retSec) retSec.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      bar.innerHTML = `<span>${dict.selReturnPrompt}</span>`;
+      listEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+};
+
+function cloneExpandedCard(role, idx) {
+  const src = document.querySelector(`#search-results-list .itin-card[data-role="${role}"][data-idx="${idx}"]`);
+  if (!src) return null;
+  const clone = src.cloneNode(true);
+  clone.classList.remove("is-selected");
+  clone.querySelector(".select-wrap")?.remove();
+  const det = clone.querySelector("details");
+  if (det) det.open = true;
+  return { src, clone };
+}
+
+function showItineraryOverview() {
+  const dict = I18N[currentLang] || I18N.en;
+  const listEl = document.getElementById("search-results-list");
+  const ovEl = document.getElementById("itinerary-overview");
+  const bar = document.getElementById("selection-bar");
+  if (!listEl || !ovEl) return;
+
+  const isRoundTrip = listEl.dataset.roundtrip === "true";
+  const outPair = cloneExpandedCard("outbound", selectedOutboundIdx);
+  if (!outPair) return;
+  const retPair = isRoundTrip ? cloneExpandedCard("return", selectedReturnIdx) : null;
+
+  const outPrice = Number(outPair.src.dataset.price || 0);
+  const outComplete = outPair.src.dataset.complete === "1";
+  const outDist = Number(outPair.src.dataset.dist || 0);
+  const outDur = Number(outPair.src.dataset.dur || 0);
+  const outDate = formatShortDate(outPair.src.dataset.date || "");
+
+  let totalDist = outDist;
+  let totalDur = outDur;
+  let fareHtml = "";
+
+  if (retPair) {
+    const retPrice = Number(retPair.src.dataset.price || 0);
+    const retComplete = retPair.src.dataset.complete === "1";
+    const retDist = Number(retPair.src.dataset.dist || 0);
+    const retDur = Number(retPair.src.dataset.dur || 0);
+    totalDist += retDist;
+    totalDur += retDur;
+
+    if (outComplete && retComplete) {
+      const retDisc = Math.round(retPrice * 0.8 * 100) / 100;
+      const total = Math.round((outPrice + retDisc) * 100) / 100;
+      fareHtml = `
+        <div class="ov-fare-rows">
+          <div class="ov-fare-row"><span>${dict.ovOutboundFare}</span><span class="mono">${formatRmJs(outPrice)}</span></div>
+          <div class="ov-fare-row"><span>${dict.ovReturnFare}</span><span class="mono">${formatRmJs(retDisc)}</span></div>
+          <div class="ov-fare-row ov-fare-total"><span>${dict.ovTotalFare}</span><span class="mono">${formatRmJs(total)}</span></div>
+          <div class="ov-fare-modern">${formatModernJs(total)}</div>
+        </div>
+      `;
+    } else {
+      fareHtml = `<div class="ov-fare-modern">${dict.ovForeignNote}</div>`;
+    }
+  } else {
+    if (outComplete) {
+      fareHtml = `
+        <div class="ov-fare-rows">
+          <div class="ov-fare-row ov-fare-total"><span>${dict.ovTotalFare}</span><span class="mono">${formatRmJs(outPrice)}</span></div>
+          <div class="ov-fare-modern">${formatModernJs(outPrice)}</div>
+        </div>
+      `;
+    } else {
+      fareHtml = `<div class="ov-fare-modern">${dict.ovForeignNote}</div>`;
+    }
+  }
+
+  ovEl.innerHTML = `
+    <div class="card overview-card">
+      <div class="overview-header">
+        <div>
+          <h2 class="results-title">${dict.ovTitle}</h2>
+          <div class="results-meta mono">
+            ${dict.ovTotalDist}: ${formatNumber(totalDist, currentLang)} km · ${dict.ovTotalTime}: ${formatDurJs(totalDur)}
+          </div>
+        </div>
+        <div class="overview-actions">
+          <button type="button" class="btn-secondary" onclick="backToResults()">${dict.ovBack}</button>
+          <button type="button" class="btn-primary" onclick="window.print()">${dict.ovPrint}</button>
+        </div>
+      </div>
+
+      <div class="overview-section-label">${dict.ovOutbound} · <span class="mono">${outDate}</span></div>
+      <div id="ov-out-slot"></div>
+
+      ${retPair ? `<div class="overview-section-label" style="margin-top:1.25rem;">${dict.ovReturn} · <span class="mono">${formatShortDate(retPair.src.dataset.date || "")}</span></div><div id="ov-ret-slot"></div>` : ""}
+
+      <div class="overview-fare-box">
+        <div class="overview-fare-title">${dict.ovFareSummary}</div>
+        ${fareHtml}
+      </div>
+    </div>
+  `;
+
+  ovEl.querySelector("#ov-out-slot").appendChild(outPair.clone);
+  if (retPair) {
+    ovEl.querySelector("#ov-ret-slot").appendChild(retPair.clone);
+  }
+
+  if (bar) bar.hidden = true;
+  listEl.hidden = true;
+  ovEl.hidden = false;
+  ovEl.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+window.backToResults = function () {
+  const listEl = document.getElementById("search-results-list");
+  const ovEl = document.getElementById("itinerary-overview");
+  if (ovEl) ovEl.hidden = true;
+  if (listEl) listEl.hidden = false;
 };
 
 window.openDepartures = function (airport, date) {

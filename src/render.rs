@@ -243,6 +243,12 @@ pub fn render_search_html(
     }
 
     let mut out = String::with_capacity(8192);
+    let is_round_trip = return_day.is_some();
+    let _ = write!(
+        out,
+        r#"<div id="selection-bar" class="selection-bar" hidden></div><div id="itinerary-overview" hidden></div><div id="search-results-list" data-roundtrip="{}">"#,
+        if is_round_trip { "true" } else { "false" }
+    );
     let count_label = match (lang, outbound.len()) {
         (Lang::De, 1) => "1 Verbindung gefunden".to_string(),
         (Lang::De, n) => format!("{} Verbindungen gefunden", n),
@@ -340,8 +346,8 @@ pub fn render_search_html(
         }
         out.push_str("</div>");
     } else {
-        for it in &outbound {
-            render_itinerary_card(&mut out, sched, it, lang);
+        for (idx, it) in outbound.iter().enumerate() {
+            render_itinerary_card(&mut out, sched, it, "outbound", idx, date_str, lang);
         }
     }
 
@@ -354,7 +360,7 @@ pub fn render_search_html(
         };
         let _ = write!(
             out,
-            r#"<div class="results-header" style="margin-top: 2rem; padding-top: 1.25rem; border-top: 2px solid var(--border);"><div><h2 class="results-title">{}: {} ({}) → {} ({})</h2><div class="results-meta">{} · {}</div></div><div class="day-nav">"#,
+            r#"<div id="return-section" class="results-header" style="margin-top: 2rem; padding-top: 1.25rem; border-top: 2px solid var(--border);"><div><h2 class="results-title">{}: {} ({}) → {} ({})</h2><div class="results-meta">{} · {}</div></div><div class="day-nav">"#,
             ret_prefix,
             escape_html(&dest.short_name()),
             escape_html(&dest.icao),
@@ -398,16 +404,25 @@ pub fn render_search_html(
                 }
             }
         } else {
-            for it in &return_itins {
-                render_itinerary_card(&mut out, sched, it, lang);
+            for (idx, it) in return_itins.iter().enumerate() {
+                render_itinerary_card(&mut out, sched, it, "return", idx, return_date_str, lang);
             }
         }
     }
 
+    out.push_str("</div>");
     out
 }
 
-fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerary, lang: Lang) {
+fn render_itinerary_card(
+    out: &mut String,
+    sched: &FlightSchedule,
+    it: &Itinerary,
+    role: &str,
+    idx: usize,
+    date_str: &str,
+    lang: Lang,
+) {
     let first = &it.flights[0];
     let last = it.flights.last().unwrap();
     let origin = &sched.airports[first.origin_idx];
@@ -448,7 +463,18 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
 
     let _ = write!(
         out,
-        r#"<article class="itin-card"><div class="itin-summary"><div class="itin-main"><div class="time-block"><div class="time-big mono">{}</div><div class="airport-code">{} <span class="mono" style="color:var(--muted);">{}</span></div><div class="tz-note mono">{}</div></div><div class="route-line-box"><div class="duration-label mono">{} · {:.0} km</div><div class="route-track"><span class="track-dot"></span>"#,
+        r#"<article class="itin-card" data-role="{}" data-idx="{}" data-date="{}" data-price="{:.2}" data-complete="{}" data-dist="{:.0}" data-dur="{}" data-route="{} ({}) → {} ({})"><div class="itin-summary"><div class="itin-main"><div class="time-block"><div class="time-big mono">{}</div><div class="airport-code">{} <span class="mono" style="color:var(--muted);">{}</span></div><div class="tz-note mono">{}</div></div><div class="route-line-box"><div class="duration-label mono">{} · {:.0} km</div><div class="route-track"><span class="track-dot"></span>"#,
+        role,
+        idx,
+        escape_html(date_str),
+        it.fare.total_price,
+        if it.fare.complete { "1" } else { "0" },
+        it.total_distance_km,
+        it.total_duration_minutes,
+        escape_html(&origin.short_name()),
+        escape_html(&origin.icao),
+        escape_html(&dest.short_name()),
+        escape_html(&dest.icao),
         dep_time,
         escape_html(&origin.short_name()),
         escape_html(&origin.icao),
@@ -548,12 +574,6 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
                 Lang::En => "Min. fare 12 RM",
             };
             let _ = write!(out, r#"<span class="price-tag">{}</span>"#, tag);
-        } else if it.stops > 0 {
-            let tag = match lang {
-                Lang::De => "Summe Teilstrecken",
-                Lang::En => "Sum of segments",
-            };
-            let _ = write!(out, r#"<span class="price-tag">{}</span>"#, tag);
         }
     } else if it.fare.total_price > 0.0 {
         let (from_lbl, excl_lbl) = match lang {
@@ -578,6 +598,16 @@ fn render_itinerary_card(out: &mut String, sched: &FlightSchedule, it: &Itinerar
             title, sub
         );
     }
+
+    let select_lbl = match lang {
+        Lang::De => "Auswählen",
+        Lang::En => "Select",
+    };
+    let _ = write!(
+        out,
+        r#"<div class="select-wrap"><button type="button" class="btn-select" onclick="selectItinerary('{}', {})">{}</button></div>"#,
+        role, idx, select_lbl
+    );
 
     let (details_title, leg_word) = match (lang, it.flights.len()) {
         (Lang::De, 1) => ("Flugverlauf, Stopps &amp; Streckenkarte anzeigen", "Abschnitt"),

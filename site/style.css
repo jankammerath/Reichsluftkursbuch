@@ -1702,3 +1702,144 @@ table.timetable tbody tr:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Flight Selection & Complete Itinerary Overview */
+.select-wrap {
+  margin-top: 0.45rem;
+}
+
+.btn-select {
+  background: var(--navy);
+  color: #fffdf8;
+  border: 1px solid var(--navy);
+  border-radius: 5px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn-select:hover {
+  background: var(--crimson);
+  border-color: var(--crimson);
+}
+
+.itin-card.is-selected {
+  border-color: var(--gold);
+  border-left: 4px solid var(--gold);
+  background: #fffaf0;
+}
+
+.itin-card.is-selected .btn-select {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.selection-bar {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 30;
+  background: var(--navy);
+  color: #fffdf8;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 0.7rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(13, 28, 46, 0.2);
+}
+
+.overview-card {
+  border-top: 4px solid var(--gold);
+}
+
+.overview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px dashed var(--border);
+}
+
+.overview-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.overview-section-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--navy);
+  margin-bottom: 0.5rem;
+}
+
+.overview-fare-box {
+  margin-top: 1.25rem;
+  padding: 1rem 1.2rem;
+  background: #faf6ec;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.overview-fare-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 0.55rem;
+}
+
+.ov-fare-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ov-fare-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.ov-fare-total {
+  margin-top: 0.35rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--border);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--crimson);
+}
+
+.ov-fare-modern {
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.1rem;
+}
+
+@media print {
+  .nav-bar,
+  #search-form,
+  .overview-actions,
+  .site-footer {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .card,
+  .itin-card {
+    box-shadow: none;
+  }
+}
