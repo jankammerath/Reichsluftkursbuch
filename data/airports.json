@@ -440,7 +440,7 @@
     },
     {
         "name": "Nürnberg",
-        "airportName": "",
+        "airportName": "Marienberg",
         "lat": 49.475833,
         "lon": 11.094167,
         "icao": "EDDN",
@@ -660,6 +660,7 @@
     {
         "name": "Westerland",
         "airportName": "Westerland",
+        "altNames": ["Sylt"],
         "lat": 54.913333,
         "lon": 8.340556,
         "icao": "EDXW",
