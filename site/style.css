@@ -582,6 +582,12 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.75rem;
+}
+
+.itin-details summary > span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .itin-details summary::-webkit-details-marker {
@@ -635,15 +641,14 @@ body {
 }
 
 .layover-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  display: block;
   font-size: 0.78rem;
   color: #7c5310;
   background: var(--gold-soft);
-  padding: 0.35rem 0.75rem;
+  padding: 0.4rem 0.75rem;
   border-radius: 4px;
   margin-left: 1rem;
+  line-height: 1.45;
 }
 
 .map-box {
@@ -773,12 +778,116 @@ table.timetable tbody tr:hover {
     padding-left: 0;
     padding-top: 0.75rem;
     text-align: left;
+    min-width: 0;
     display: flex;
     justify-content: space-between;
     align-items: baseline;
   }
   .details-body {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    padding: 1rem;
+  }
+  .brand h1 {
+    font-size: 1.25rem;
+  }
+  .header-stats {
+    gap: 0.45rem;
+  }
+  .stat-pill {
+    padding: 0.2rem 0.55rem;
+    font-size: 0.74rem;
+  }
+  .nav-inner {
+    padding: 0 0.75rem;
+    gap: 0.25rem;
+  }
+  .nav-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-tab {
+    padding: 0.75rem 0.55rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .lang-btn {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.72rem;
+  }
+  .container {
+    margin: 1rem auto 2rem;
+    padding: 0 0.75rem;
+  }
+  .card {
+    padding: 1rem;
+  }
+  .filter-controls {
+    width: 100%;
+  }
+  .filter-controls .btn-primary {
+    width: 100%;
+  }
+  .day-nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .itin-summary {
+    padding: 0.9rem 1rem;
+    gap: 0.75rem;
+  }
+  .itin-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem 0.5rem;
+  }
+  .time-block {
+    min-width: 0;
+  }
+  .time-big {
+    font-size: 1.3rem;
+  }
+  .airport-code {
+    font-size: 0.82rem;
+    word-break: break-word;
+  }
+  .route-line-box {
+    grid-column: 1 / -1;
+    order: 3;
+    padding-top: 0.35rem;
+    border-top: 1px dotted #e5dcc8;
+  }
+  .itin-details summary {
+    padding: 0.6rem 1rem;
+  }
+  .details-body {
+    padding: 0.85rem 1rem 1rem;
+    gap: 0.9rem;
+  }
+  .leg-row {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.65rem 0.75rem;
+  }
+  .leg-row > div:last-child {
+    text-align: left !important;
+    width: 100%;
+    padding-top: 0.4rem;
+    border-top: 1px dashed #ebe3d2;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .layover-row {
+    margin-left: 0;
   }
 }
 
